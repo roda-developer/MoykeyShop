@@ -1,51 +1,36 @@
-<!doctype html>
-<html lang="es-AR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Moykey, zapatillas</title>
-<meta name="theme-color" content="#1b1719">
-<link rel="icon" href="data:,">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css">
-</head>
-<body>
-<!-- el local: zapas en una pared, gorras en la de atrás. Al cambiar de sección la cámara se da vuelta -->
-<main class="local"><div class="sala" id="sala">
-  <section class="cara" id="cara-zapas" data-s="zapas" aria-label="Zapatillas">
-    <div class="pared"></div>
-    <div class="escena"><div class="intro"><h1>Elegí tu próximo par.</h1><p>Tocá una zapa para verla de cerca.</p></div><ul class="mundo"></ul></div>
-  </section>
-  <section class="cara" id="cara-gorras" data-s="gorras" aria-label="Gorras">
-    <div class="pared"></div>
-    <div class="escena"><div class="intro"><h1>Elegí tu gorra.</h1><p>Tocá una para verla de cerca.</p></div><ul class="mundo gorras"></ul></div>
-  </section>
-  <div class="lateral" aria-hidden="true"><span>MOYKEY</span></div><div class="techo" aria-hidden="true"></div><div class="techo piso" aria-hidden="true"></div>
-</div></main>
-<canvas class="visor" id="visor" aria-label="Gorra en 3D, arrastrá para girarla"></canvas>
+<!doctype html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>/* si se corta una transición entre páginas, se cambia igual y sin error */for(const n of ['pageswap','pagereveal'])addEventListener(n,e=>{const v=e.viewTransition;if(v)for(const k of ['ready','finished','updateCallbackDone'])v[k]?.catch(()=>{})})</script>
+<title>Moykey Shop, zapatillas y gorras en Moreno</title><meta name="description" content="Zapatillas y gorras. Dos locales en Moreno: Av. Libertador 541 y Ecuador 6072."><meta name="robots" content="noindex"><meta name="theme-color" content="#0b0b0c"><link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="comun/mono.css"><link rel="stylesheet" href="persiana.css"></head><body>
+<header class="barra"><a class="marca" href="#inicio"><img src="comun/img/logo.svg" alt="Moykey, ir al inicio"></a><a href="catalogo.html">Zapatillas</a><a href="catalogo.html?ver=gorras">Gorras</a><button data-carrito aria-label="Abrir el carrito"><span class="solo-compu">Carrito</span><span class="cuenta">0</span></button></header>
+<main>
+<section class="entrada" id="inicio"><span class="ancla" id="zapatillas"></span><div class="escena">
+  <div class="local" id="local"><h2 class="t lema">Elegí tu próximo par</h2><p class="favs">Las favoritas de Moykey</p><ul class="pared" id="pared"></ul><a class="btn n todas" href="catalogo.html">Ver todas las zapatillas</a></div>
+  <div class="persiana" id="persiana">
+    <div class="mural"><div class="mono-caja verde" id="monoMural"></div><h1 class="firma"><img src="comun/img/logo-pintado.svg" alt="Moykey"></h1></div>
+    <div class="tablas" id="tablas" aria-hidden="true"></div>
+    <div class="ofrece"><p class="t">Zapatillas y gorras en Moreno</p><div><a class="btn" href="#zapatillas">Ver zapatillas</a><a class="btn b" href="#gorras">Ver gorras</a></div></div>
+    <div class="zocalo"></div>
+  </div></div></section>
 
-<header class="barra">
-  <a class="logo" href="#" aria-label="Moykey, volver a la pared">Moykey</a>
-  <nav aria-label="Principal"><a href="#" id="navZapas">Zapatillas</a><a href="#gorras" id="navGorras">Gorras</a></nav>
-  <button class="abrir-carrito" id="abrirCarrito">Carrito <b id="cuenta">0</b></button>
-</header>
-<section class="ficha" id="ficha" aria-live="polite" inert>
-  <div class="titulo"><h2 id="fNombre"></h2>
-    <div class="girar" id="girar"><button type="button" id="ver3d">Girar en 3D</button><button type="button" data-a="0">Frente</button><button type="button" data-a="1.5708">Costado</button><button type="button" data-a="3.1416">Atrás</button><button type="button" id="listo3d">Listo</button></div></div>
-  <form class="compra" id="compra">
-    <div class="fila"><span id="fColor"></span><strong id="fPrecio"></strong></div>
-    <fieldset class="talles" id="talles"></fieldset>
-    <button class="agregar" type="submit"><span id="textoAgregar">Agregar al carrito</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></i></button>
-    <p class="aviso" id="aviso" role="status"></p>
-  </form>
-  <div class="mover"><a id="anterior" href="#">Anterior</a><a id="volver" href="#">Ver todas</a><a id="siguiente" href="#">Siguiente</a></div>
-</section>
+<section class="probador" id="gorras"><div class="quieto">
+  <h2 class="t saludo" id="saludo">Probale una gorra</h2>
+  <p class="t modelo" id="modelo" aria-live="polite"></p><button class="mono-caja probando" id="monoGorra" aria-label="Hacer saltar al mono"></button>
+  <a class="btn b mas-gorras" href="catalogo.html?ver=gorras">Ver todas las gorras</a>
+  <div class="dato" id="dato"><p class="invita">Arrastrá una gorra hasta su cabeza o tocala.</p><div><p class="cual"><span id="gColor"></span><b id="gPrecio"></b></p><div class="dos"><button class="btn n" id="gAgregar">Agregar al carrito</button><a class="btn b" id="gVer">Ver detalle</a></div></div></div>
+  <ul class="percha" id="percha" aria-label="Gorras"></ul></div></section>
 
-<dialog class="carrito" id="carrito" aria-labelledby="tCarrito">
-  <div class="cab"><h2 id="tCarrito">Tu carrito</h2><button id="cerrarCarrito">Cerrar</button></div>
-  <ul id="items"></ul><p class="total" id="total"></p>
-</dialog>
-<script src="productos.js"></script><script src="gorras.js"></script><script src="app.js"></script>
-</body>
-</html>
+<section class="historia" id="historia"><div class="fija"><p class="t linea l1" aria-hidden="true">No es solo un local de ropa</p><div class="pantalla" id="pantalla"><video id="peli" muted loop playsinline preload="none" poster="comun/img/sonrisa.webp" aria-label="Moykey camina por Moreno, mira a cámara y se ríe"></video><a class="btn b verlo" href="https://www.instagram.com/moykey_shop/reel/DYnrjiVx7WU/" target="_blank" rel="noopener">Ver el video completo</a></div><p class="t linea l2" aria-hidden="true">Es un estilo de vida</p><p class="vh">No es solo un local de ropa. Es un estilo de vida.</p></div></section>
+
+<section class="locales"><h2 class="t">Vení a probártelas</h2><ul id="dirs">
+<li><a href="https://www.google.com/maps/search/?api=1&query=Av.+Libertador+541,+Moreno,+Buenos+Aires" target="_blank" rel="noopener"><span class="t dir">Libertador 541</span><span>Moreno Centro</span></a></li>
+<li><a href="https://www.google.com/maps/search/?api=1&query=Ecuador+6072,+Moreno,+Buenos+Aires" target="_blank" rel="noopener"><span class="t dir">Ecuador 6072</span><span>La Perlita, La Kela</span></a></li></ul>
+<div class="calle" aria-hidden="true"><div class="camioneta" id="camioneta"><svg viewBox="0 0 330 160"><defs><linearGradient id="haz"><stop stop-color="#ffe9a6" stop-opacity=".75"/><stop offset="1" stop-color="#ffe9a6" stop-opacity="0"/></linearGradient></defs><path d="M308 88L760 34V150H308Z" fill="url(#haz)"/><ellipse cx="165" cy="150" rx="150" ry="8" fill="#0005"/><path fill="#f4f4f2" stroke="#0b0b0c" stroke-width="6" stroke-linejoin="round" d="M14 126V42Q14 24 34 22L186 18Q204 18 216 32L250 70L296 80Q316 86 316 106V126Z"/><path fill="#1b1d22" d="M118 34L180 32Q194 33 204 44L226 70H118ZM40 38H104V70H40Z"/><path stroke="#0b0b0c" stroke-width="4" d="M111 28V124M228 74L230 122" fill="none"/><path fill="#26272b" d="M14 104H230V114H14ZM262 104H318V128H262Z"/><path fill="#ffe28a" d="M286 82Q308 86 312 100H288Z"/><image href="comun/img/logo.svg" x="22" y="68" width="86" height="34"/><g class="rueda" style="transform-origin:72px 126px"><circle cx="72" cy="126" r="25" fill="#111"/><circle cx="72" cy="126" r="14" fill="#c9ccd1"/><path d="M72 112V140M58 126H86M62 116L82 136M82 116L62 136" stroke="#555" stroke-width="4"/></g><g class="rueda" style="transform-origin:252px 126px"><circle cx="252" cy="126" r="25" fill="#111"/><circle cx="252" cy="126" r="14" fill="#c9ccd1"/><path d="M252 112V140M238 126H266M242 116L262 136M262 116L242 136" stroke="#555" stroke-width="4"/></g></svg></div></div></section>
+
+<section class="cierre" id="cierre"><div class="escena"><div class="vereda"><p class="t">Cerramos con tu firma</p></div>
+  <div class="persiana baja" id="persiana2"><div class="mural"><div class="mono-caja verde" id="monoCierre"></div></div><div class="tablas" id="tablas2" aria-hidden="true"></div><canvas id="muro" aria-label="Persiana para firmar con aerosol"></canvas>
+  <div class="aerosol" id="aerosol"><p class="t">Dejá tu firma</p><div class="latas" id="latas" role="group" aria-label="Color del aerosol"></div><div class="dos"><button class="btn" id="agarrar">Agarrar el aerosol</button><button class="btn b" id="borrar" hidden>Borrar</button><button class="btn" id="guardar" hidden>Guardar mi firma</button></div></div><div class="zocalo"></div></div></div></section>
+</main>
+<footer><a href="https://www.instagram.com/moykey_shop/" target="_blank" rel="noopener">Instagram</a><a href="https://wa.me/c/5491122867880" target="_blank" rel="noopener">WhatsApp Moreno Centro</a><p>Demo de Roda. Precios de prueba.</p></footer>
+<script src="datos/productos.js" defer></script><script src="datos/gorras.js" defer></script><script type="module" src="persiana.js"></script></body></html>

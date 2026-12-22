@@ -1,5 +1,5 @@
 import { ZAPAS, GORRAS, CALMA, $, $$, pesos, foto, agregar, avance, alScroll, celu, nombre } from './tienda.js';
-import { ponerMono } from '/comun/mono.js';
+import { ponerMono } from './comun/mono.js';
 // las que se ven en la pared de la portada; el resto está en el catálogo
 const FAVORITAS = ['oliva', 'marron', 'airforce', 'naranja', 'jordan4', 'jordan1'];
 $('#pared').innerHTML = FAVORITAS.map(id => ZAPAS.find(p => p.id === id)).filter(Boolean).map((p, i) => `<li class="par-li" style="display:contents"><a class="par" href="#${p.id}" data-ver="${p.id}" aria-label="${nombre(p)}, ${p.color}, ${pesos(p.precio)}"><span class="z"><b><img src="${foto(p.id)}" data-id="${p.id}" alt="" ${i < 2 ? 'loading="lazy"' : ''}><img class="so" src="${foto(p.id).replace('/p/', '/s/')}" alt="" ${i < 2 ? 'loading="lazy"' : ''}></b></span><span class="est"></span><span class="i"><span>${p.nombre}</span><b>${pesos(p.precio)}</b></span></a></li>`).join('');
@@ -71,7 +71,7 @@ addEventListener('pointerup', fin); addEventListener('pointercancel', e => { if 
 lista.addEventListener('touchmove', e => { if (m?.modo === 'gorra') e.preventDefault(); }, { passive: false });
 lista.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b && !lista.dataset.no) probar(GORRAS.find(p => p.id === b.dataset.g)); });
 /* video: se pide recién al llegar */
-const V = $('#peli'); new IntersectionObserver(([e]) => { if (e.isIntersecting && !CALMA) { if (!V.src) V.src = '/comun/img/moykey.mp4'; V.play().catch(() => {}); } else V.pause(); }, { rootMargin: '30% 0px' }).observe(Q);
+const V = $('#peli'); new IntersectionObserver(([e]) => { if (e.isIntersecting && !CALMA) { if (!V.src) V.src = 'comun/img/moykey.mp4'; V.play().catch(() => {}); } else V.pause(); }, { rootMargin: '30% 0px' }).observe(Q);
 /* la camioneta avanza con el scroll, y si volvés para atrás retrocede */
 const calle = cam.parentElement, ruedas = $$('.rueda', cam); let vx = null, vq = 0;
 function manejar() {

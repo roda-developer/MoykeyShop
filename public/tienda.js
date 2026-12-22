@@ -1,9 +1,9 @@
-import { ponerMono } from '/comun/mono.js';
+import { ponerMono } from './comun/mono.js';
 export const ZAPAS = window.PRODUCTOS, GORRAS = window.GORRAS, TODO = [...ZAPAS, ...GORRAS];
 export const CALMA = matchMedia('(prefers-reduced-motion:reduce)').matches, celu = () => innerWidth <= 560 || innerWidth <= 760 && innerHeight > 500;
 export const $ = (s, d = document) => d.querySelector(s), $$ = (s, d = document) => [...d.querySelectorAll(s)];
 export const pesos = n => '$ ' + n.toLocaleString('es-AR'), de = id => TODO.find(p => p.id === id), esGorra = p => p.id.startsWith('g-');
-export const foto = (id, grande) => `/comun/p/${id}${grande ? '-g' : ''}.webp`;
+export const foto = (id, grande) => `comun/p/${id}${grande ? '-g' : ''}.webp`;
 export const nombre = p => p.nombre.includes(p.marca) ? p.nombre : `${p.marca} ${p.nombre}`;
 const FONDO = { naranja: '#ff6f45', jordan4: '#1f8a57', marron: '#3a86c4', jordan1: '#e02b34', lima: '#c4ee2a', puma: '#c9ced3', asfalto: '#f08a24', bordo: '#d49aa6', oliva: '#a9bb80', airforce: '#8fb1d6' };
 export function luz(h) { const n = parseInt(h.slice(1), 16), f = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; return .2126 * f(n >> 16) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255); }
