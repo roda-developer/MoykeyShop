@@ -1,6 +1,6 @@
 import { ponerMono } from '/comun/mono.js';
 export const ZAPAS = window.PRODUCTOS, GORRAS = window.GORRAS, TODO = [...ZAPAS, ...GORRAS];
-export const CALMA = matchMedia('(prefers-reduced-motion:reduce)').matches, celu = () => innerWidth <= 760;
+export const CALMA = matchMedia('(prefers-reduced-motion:reduce)').matches, celu = () => innerWidth <= 560 || innerWidth <= 760 && innerHeight > 500;
 export const $ = (s, d = document) => d.querySelector(s), $$ = (s, d = document) => [...d.querySelectorAll(s)];
 export const pesos = n => '$ ' + n.toLocaleString('es-AR'), de = id => TODO.find(p => p.id === id), esGorra = p => p.id.startsWith('g-');
 export const foto = (id, grande) => `/comun/p/${id}${grande ? '-g' : ''}.webp`;
@@ -10,10 +10,9 @@ export function luz(h) { const n = parseInt(h.slice(1), 16), f = v => (v /= 255)
 export const tinta = h => luz(h) > .179 ? '#000000' : '#ffffff';
 export const fondoDe = p => FONDO[p.id] || p.d.visera || p.d.color;
 const X = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 4l12 12M16 4L4 16"/></svg>';
-const FL = d => `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${d < 0 ? 'M12.5 4L6.500 10l6 6' : 'M7.500 4l6 6-6 6'}"/></svg>`;
 document.body.insertAdjacentHTML('beforeend', `<dialog class="ficha" id="ficha" aria-labelledby="fn"><div class="muro"><i class="repisa"></i></div><div class="arr"><button type="button" class="mas" id="fx">Volver</button><h2 class="t nom" id="fn"></h2></div><ul class="tira" id="tira"></ul>
-<div class="mover"><button type="button" class="redondo" id="fa" aria-label="Producto anterior">${FL(-1)}</button><button type="button" class="redondo" id="fs" aria-label="Producto siguiente">${FL(1)}</button></div>
-<form class="compra"><div class="que"><p><b id="fm"></b><span id="fc"></span></p><p class="precio" id="fp"></p></div><fieldset class="talles" id="ft"></fieldset><div class="acc"><button class="btn">Agregar al carrito</button><a class="btn n" id="fd">Ver detalle</a></div><p class="aviso" id="fv" role="status"></p></form></dialog>
+<div class="mover"><button type="button" class="flecha" id="fa" aria-label="Producto anterior"><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M20 4 4 20l16 16"/></svg></button><button type="button" class="flecha" id="fs" aria-label="Producto siguiente"><svg viewBox="0 0 24 40" aria-hidden="true"><path d="m4 4 16 16L4 36"/></svg></button></div>
+<div class="compra"><div class="que"><p><b id="fm"></b><span id="fc"></span></p></div><p class="precio" id="fp" aria-live="polite"></p><a class="btn" id="fd">Ver detalle</a></div></dialog>
 <dialog class="carrito" id="carrito" aria-labelledby="ct"><header><h2 class="t" id="ct">Tu carrito</h2><button class="redondo" id="cx" aria-label="Cerrar el carrito">${X}</button></header><ul id="cl"></ul><div class="vacio"><p class="t" style="font-size:1.6rem">Todavía no elegiste nada</p><button class="btn n" id="cv">Seguir mirando</button><div class="mono-caja" id="cm"></div></div><div class="pie"><p class="total"><span>Total</span><span id="cs"></span></p><a class="btn" id="cp" href="pagar.html">Ir a pagar</a></div></dialog>`);
 const F = $('#ficha'), C = $('#carrito'), monoCarrito = ponerMono($('#cm'), { busto: true });
 // carrito, compartido con la tienda de Facu
@@ -38,28 +37,27 @@ $('#cl').addEventListener('click', e => { const k = e.target.dataset.k; if (k) {
 const abrirCarrito = () => { C.showModal(); monoCarrito.risa(); };
 $$('[data-carrito]').forEach(b => b.onclick = abrirCarrito); $('#cx').onclick = $('#cv').onclick = () => C.close(); C.onclick = e => { if (e.target === C) C.close(); };
 // ficha: la cámara se acerca a la pared. La que tocás queda al centro y las vecinas asoman a los costados
-const T = $('#tira'), CURVA = 'cubic-bezier(.77,0,.175,1)'; let act = null, origen = null, talle = '', L = [], its = [], pos = 0, obj = 0, cq = 0, ta = 0, cerrando = false;
+const T = $('#tira'), CURVA = 'cubic-bezier(.77,0,.175,1)'; let act = null, origen = null, L = [], its = [], pos = 0, obj = 0, cq = 0, ta = 0, cerrando = false;
 const vuelta = (i, n) => ((i % n) + n) % n, activa = () => $('img', its[L.indexOf(act)]);
 function llenar(p) {
   const cambia = act && act !== p && F.open; act = p;
-  $('#fn').textContent = p.nombre; $('#fm').textContent = p.marca; $('#fc').textContent = p.color; $('#fp').textContent = pesos(p.precio); $('#fv').textContent = ''; $('#fd').href = `producto.html?id=${p.id}`;
-  $('#ft').innerHTML = esGorra(p) ? `<legend>Talle</legend><p>${p.calce || 'Único, ajustable atrás'}</p>` : '<legend>Talle</legend>' + window.TALLES.map(t => `<label><input type="radio" name="talle" value="${t}"${t == talle ? ' checked' : ''}>${t}</label>`).join('');
+  $('#fn').textContent = p.nombre; $('#fm').textContent = p.marca; $('#fc').textContent = p.color; $('#fp').textContent = pesos(p.precio); $('#fd').href = `producto.html?id=${p.id}`;
   its.forEach((l, i) => l.classList.toggle('activa', L[i] === p)); medir();
   // la foto grande, recién al acercarse y solo si la pantalla la aprovecha (la común mide 640 px)
   const i = activa(); if (its[0].offsetWidth * Math.min(devicePixelRatio, 2) > 700) { const g = new Image(); g.onload = () => { i.src = g.src; }; g.src = foto(p.id, true); }
-  if (cambia && !CALMA) $('.arr', F).animate([{ transform: 'translateY(14px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.23,1,.32,1)' });
+  if (cambia && !CALMA) for (const e of [$('.arr', F), $('#fp')]) e.animate([{ transform: 'translateY(14px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.23,1,.32,1)' });
 }
 // el nombre ocupa todo el ancho, y el estante y las flechas van justo donde apoya la zapa
 function medir() {
   const h = $('#fn'), c = document.createRange(); h.style.fontSize = '100px'; c.selectNodeContents(h);
-  h.style.fontSize = Math.min(innerHeight * (innerWidth <= 760 ? .13 : innerHeight <= 500 ? .2 : .235), 100 * h.parentElement.clientWidth / c.getBoundingClientRect().width) + 'px';
+  h.style.fontSize = Math.min(innerHeight * (celu() ? .13 : innerHeight <= 500 ? .2 : .235), 100 * h.parentElement.clientWidth / c.getBoundingClientRect().width) + 'px';
   for (const e of [$('.muro', F), $('.mover', F)]) e.style.setProperty('--y', T.offsetTop + T.offsetHeight + 'px');
 }
 document.fonts?.ready.then(() => { if (F.open) medir(); });
 function armar(l) { if (l === L) return; L = l; F.classList.toggle('gorra', l === GORRAS); T.innerHTML = l.map(p => `<li><img data-f="${foto(p.id)}" alt="${nombre(p)}, ${p.color}" draggable="false"><img class="so" alt="" data-f="${foto(p.id).replace('/p/', '/s/')}" draggable="false"><span class="rep"><i class="an"></i><i class="fi"></i></span></li>`).join(''); its = [...T.children]; }
 function ubicar() {
   const lejos = innerHeight <= 500 ? 1.4 : 2.4; // con el celu acostado, la segunda vecina quedaría debajo de los talles
-  const n = L.length, w = its[0].offsetWidth, sep = w * (L === GORRAS ? 1.34 : celu() ? 1.12 : 1.16);
+  const n = L.length, w = its[0].offsetWidth, sep = w * (L === GORRAS ? 1.34 : celu() ? 1.02 : 1.16);
   its.forEach((l, i) => { let d = vuelta(i - pos, n); if (d > n / 2) d -= n; const a = Math.abs(d); l.style.visibility = a > lejos ? 'hidden' : ''; if (a > lejos) return; const im = l.firstChild; if (!im.src) { im.src = im.dataset.f; im.nextSibling.src = im.nextSibling.dataset.f; l.style.setProperty('--f', `url(${im.dataset.f})`); } l.style.transform = `translateX(${d * sep}px) scale(${1 - .28 * Math.min(1, a)})`; l.style.opacity = 1 - .5 * Math.min(1, a); });
 }
 function correr(t) { const dt = Math.min(50, t - ta); ta = t; pos += (obj - pos) * (CALMA ? 1 : 1 - Math.exp(-dt / 85)); if (Math.abs(obj - pos) < .002) pos = obj; ubicar(); cq = pos !== obj ? requestAnimationFrame(correr) : 0; }
@@ -102,15 +100,13 @@ async function cerrar() {
 }
 $('#fd').onclick = () => { activa().style.viewTransitionName = 'prod'; }; addEventListener('pageshow', () => its.forEach(l => { l.firstChild.style.viewTransitionName = ''; }));
 $('#fx').onclick = cerrar; $('#fa').onclick = () => paso(-1); $('#fs').onclick = () => paso(1);
-document.addEventListener('keydown', e => { if (!F.open || C.open || EN.getBoundingClientRect().bottom < innerHeight * .5) return; if (e.key === 'Escape') cerrar(); if (e.target.name === 'talle') return; if (e.key === 'ArrowRight') paso(1); if (e.key === 'ArrowLeft') paso(-1); });
+document.addEventListener('keydown', e => { if (!F.open || C.open || EN.getBoundingClientRect().bottom < innerHeight * .5) return; if (e.key === 'Escape') cerrar(); if (e.key === 'ArrowRight') paso(1); if (e.key === 'ArrowLeft') paso(-1); });
 // se arrastra de costado; tocar una vecina la trae al centro y tocar la pared vuelve
 let ag = null; T.onpointerdown = e => { if (e.button || cerrando) return; ag = { x: e.clientX, u: e.clientX, t: e.timeStamp, v: 0, m: 0, o: obj }; T.setPointerCapture(e.pointerId); };
 T.onpointermove = e => { if (!ag) return; const dt = e.timeStamp - ag.t || 16; ag.v = .6 * (e.clientX - ag.u) / dt + .4 * ag.v; ag.u = e.clientX; ag.t = e.timeStamp; ag.m = Math.max(ag.m, Math.abs(e.clientX - ag.x)); if (ag.m > 7) llevar(ag.o - (e.clientX - ag.x) / its[0].offsetWidth); };
 T.onpointerup = e => { if (!ag) return; const k = ag; ag = null; if (k.m <= 7) { const r = activa().getBoundingClientRect(); if (e.clientX < r.left) paso(-1); else if (e.clientX > r.right) paso(1); else if (e.clientY < r.top) cerrar(); return; } const f = e.clientX - k.x + (e.timeStamp - k.t > 80 ? 0 : k.v * 180); obj = k.o; paso(Math.abs(f) > 60 ? -Math.sign(f) : 0); };
 T.onpointercancel = () => { if (ag) { obj = ag.o; ag = null; paso(0); } }; addEventListener('resize', () => { if (!F.open) return; if (yAb !== null && scrollY < yAb + 60) { F.style.cssText = ''; anclar(); } medir(); ubicar(); });
 document.addEventListener('click', e => { if (F.open && e.target.closest('.barra a,.tiempo a')) cerrar(); });
-$('#ft').onchange = e => { talle = e.target.value; $('#fv').textContent = ''; };
-$('.compra', F).onsubmit = e => { e.preventDefault(); const t = esGorra(act) ? 'único' : talle; if (!t) { $('#fv').textContent = 'Elegí un talle primero.'; const f = $('#ft'); f.classList.remove('falta'); void f.offsetWidth; f.classList.add('falta'); return; } agregar(act.id, t, activa()); $('#fv').textContent = 'Listo, ya está en tu carrito.'; };
 document.addEventListener('click', e => { const a = e.target.closest('[data-ver]'); if (a) { e.preventDefault(); abrirFicha(a.dataset.ver, $('img', a)); } });
 pintar();
 // progreso de una sección fija, de 0 a 1
