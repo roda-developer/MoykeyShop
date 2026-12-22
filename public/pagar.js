@@ -5,7 +5,7 @@ function resumen() {
   $('#items').innerHTML = c.map(i => { const p = de(i.id); return `<li><img src="${foto(i.id)}" alt=""><div><b>${nombre(p)}</b>${i.talle === 'único' ? 'Talle único' : 'Talle ' + i.talle}${i.n > 1 ? `, ${i.n} unidades` : ''}</div><strong>${pesos(p.precio * i.n)}</strong></li>`; }).join('') || '<li style="display:block">Tu carrito está vacío.</li>';
   $('#total').textContent = pesos(total); $('#pagarYa').textContent = c.length ? `Pagar ${pesos(total)}` : 'Pagar';
 }
-resumen(); $('#cl').addEventListener('click', () => setTimeout(resumen)); $('#cp').addEventListener('click', e => { e.preventDefault(); $('#carrito').close(); });
+resumen(); document.addEventListener('carrito', resumen); $('#cp').addEventListener('click', e => { e.preventDefault(); $('#carrito').close(); });
 f.addEventListener('change', e => { if (e.target.name === 'entrega') $$('[data-envio]').forEach(l => { l.hidden = !envio(); }); });
 const falta = i => { const v = i.value.trim(); if (i.closest('[hidden]')) return ''; if (!v) return 'Completá este dato.'; if (i.type === 'email' && !i.validity.valid) return 'Revisá el mail, le falta algo.'; if (i.type === 'tel' && v.replace(/\D/g, '').length < 8) return 'Revisá el teléfono, le faltan números.'; return ''; };
 const revisar = i => { const m = falta(i); i.setAttribute('aria-invalid', !!m); i.nextElementSibling.textContent = m; return !m; };

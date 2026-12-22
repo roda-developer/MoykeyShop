@@ -53,15 +53,30 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
 .aviso{min-height:1.5em;font-weight:650;grid-column:1/-1}
 @media(max-width:560px),(max-width:760px) and (min-height:501px){:root{--barra:56px}.barra{gap:14px}.barra .marca{width:92px}
 }
+.cant button:focus-visible{outline-offset:-3px}.barra .voz{flex:none;width:44px;justify-content:center;padding:0}.voz svg{width:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.voz .off,.mudo .on{display:none}.mudo .off{display:inline}
 /* carrito */
 .carrito{position:fixed;inset:0 0 0 auto;width:min(440px,100%);height:100%;background:#fff;color:#000;transform:translateX(100%);transition:transform .32s var(--cajon),display .32s allow-discrete,overlay .32s allow-discrete}
 .carrito[open]{display:flex;flex-direction:column;transform:none}@starting-style{.carrito[open]{transform:translateX(100%)}}
 .carrito::backdrop{background:#0009}
-.carrito header{display:flex;justify-content:space-between;align-items:center;padding:20px 22px}.carrito h2{font-size:1.7rem}
-.carrito ul{flex:1;overflow:auto;padding:0 22px}.carrito li{display:grid;grid-template-columns:92px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-top:1px solid #ddd}
-.carrito li img{width:100%;height:70px;object-fit:contain}.carrito li b{display:block}.carrito li button{min-height:44px;background:none;border:0;text-decoration:underline;text-underline-offset:4px}
-.carrito .pie{padding:18px 22px 24px;border-top:3px solid #000;display:grid;gap:14px}.carrito .total{display:flex;justify-content:space-between;font-size:1.35rem;font-weight:800;font-variant-numeric:tabular-nums}
-.vacio{flex:1;display:none;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;gap:14px;overflow:hidden}.vacio .mono-caja{width:270px;height:405px;margin-bottom:-10px}
+/* arriba, la persiana con el mono asomado; abajo, cada producto en su estante sobre su color */
+.carrito header{position:relative;flex:none;display:flex;justify-content:space-between;align-items:center;height:116px;padding:0 20px 0 22px;overflow:hidden;background:repeating-linear-gradient(#36383a 0 1px,#2a2c2e 3px,#232426 8px,#131415 13px,#0a0a0b 14px);color:#fff}
+.carrito h2{font-size:2rem}.carrito #cg{position:absolute;right:84px;top:12px;width:124px;height:187px}.sin #cg{display:none}.carrito header .redondo{background:#fff;color:#000}
+.carrito ul{flex:1;overflow:hidden auto;overscroll-behavior:contain;padding:6px 22px 18px;scrollbar-width:thin}
+.carrito li{display:grid;grid-template-columns:148px 1fr auto;grid-template-rows:1fr auto;gap:10px 16px;padding:16px 0}
+.vidriera{grid-row:1/3;position:relative;display:flex;align-items:flex-end;justify-content:center;height:128px;padding-bottom:20px;border-radius:6px;overflow:hidden;background:color-mix(in srgb,var(--c) 42%,#fff)}
+.vidriera span{position:relative;z-index:1;display:block;width:86%;margin-bottom:-1px}.g .vidriera span{width:58%}.vidriera img{position:relative;z-index:1;display:block;width:100%}.vidriera .so{position:absolute;z-index:0;width:124%;max-width:none;left:-6%;bottom:-12%;opacity:.26}
+.vidriera i{position:absolute;left:0;right:0;bottom:12px;height:8px;background:linear-gradient(#fff,#c3ccd2 45%,#96a1a9);box-shadow:0 9px 10px -4px #0000003d}
+.cosa{grid-column:2/4;line-height:1.35}.cosa a{text-decoration:none}.cosa b{display:block;font-size:1.12rem;font-weight:750;line-height:1.2;margin-bottom:3px}.cosa span{display:block}
+.cant{display:flex;align-items:center;align-self:end;width:max-content;border-radius:6px;background:#eceef0}.cant button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:6px;background:none;transition:transform .15s var(--sale),background-color .15s ease}.cant button:active{transform:scale(.88)}.cant output{min-width:22px;text-align:center;font-weight:750;font-variant-numeric:tabular-nums}
+.carrito li strong{align-self:end;line-height:44px;font-size:1.12rem;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(hover:hover) and (pointer:fine){.cant button:hover{background:#d9dde0}.cosa a:hover b{text-decoration:underline;text-underline-offset:4px}}
+/* con un solo producto, se luce */
+.carrito.uno li{grid-template-columns:1fr auto;grid-template-rows:auto;gap:16px}.uno .vidriera{grid-row:auto;grid-column:1/-1;--h:clamp(132px,calc(100svh - 452px),300px);height:var(--h);padding-bottom:26px}.uno .vidriera span{width:min(80%,calc((var(--h) - 34px)*1.5))}.uno .g .vidriera span{width:min(52%,calc((var(--h) - 34px)*.98))}.uno .vidriera i{bottom:17px;height:10px}.uno .cosa{grid-column:1/-1}.uno .cosa b{font-size:1.5rem}
+.carrito .pie{flex:none;padding:16px 22px calc(20px + env(safe-area-inset-bottom));display:grid;gap:14px;background:#fff;box-shadow:0 -10px 24px -14px #0000004d}.carrito .total{display:flex;justify-content:space-between;align-items:center;font-weight:750;line-height:1.25}.carrito .total small{display:block;font-size:.95rem;font-weight:500}.carrito #cs{font-size:1.9rem;font-variant-numeric:tabular-nums}.carrito .pie .btn{min-height:58px;font-size:1.1rem}
+@media(max-width:400px){.carrito li{grid-template-columns:100px 1fr auto;gap:10px 12px}.vidriera{height:112px}.cant button{width:40px}.barra{gap:7px}.carrito ul{padding-inline:16px}.carrito #cg{right:70px}.carrito h2{font-size:1.55rem}}
+@media(max-height:680px){.carrito header{height:96px}.carrito #cg{top:8px;width:108px;height:163px}.uno li{gap:10px;padding:12px 0}.carrito .pie{padding-block:12px 16px;gap:10px}.carrito .pie .btn{min-height:52px}}
+@media(max-height:500px){.carrito header{height:72px}.carrito #cg{top:6px;width:84px;height:127px}.carrito .pie{padding:10px 22px 12px;gap:8px}.carrito .pie .btn{min-height:46px}}
+.vacio{flex:1;min-height:0;display:none;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:14px;padding-top:clamp(18px,5svh,60px);overflow:clip}.vacio .btn{flex:none}.vacio .mono-caja{flex:none;width:270px;height:405px;margin-top:auto;margin-bottom:-10px}
 .sin .vacio{display:flex}.sin ul,.sin .pie{display:none}
 .volando{position:fixed;z-index:99;pointer-events:none;object-fit:contain}
 /* locales */

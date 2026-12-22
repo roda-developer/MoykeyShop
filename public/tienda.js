@@ -1,4 +1,5 @@
 import { ponerMono } from './comun/mono.js';
+import { sonar, silenciar, enSilencio } from './sonido.js';
 export const ZAPAS = window.PRODUCTOS, GORRAS = window.GORRAS, TODO = [...ZAPAS, ...GORRAS];
 export const CALMA = matchMedia('(prefers-reduced-motion:reduce)').matches, celu = () => innerWidth <= 560 || innerWidth <= 760 && innerHeight > 500;
 export const $ = (s, d = document) => d.querySelector(s), $$ = (s, d = document) => [...d.querySelectorAll(s)];
@@ -10,22 +11,35 @@ export function luz(h) { const n = parseInt(h.slice(1), 16), f = v => (v /= 255)
 export const tinta = h => luz(h) > .179 ? '#000000' : '#ffffff';
 export const fondoDe = p => FONDO[p.id] || p.d.visera || p.d.color;
 const X = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 4l12 12M16 4L4 16"/></svg>';
+const ic = d => `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`, MAS = ic('M10 4v12M4 10h12'), MENOS = ic('M4 10h12'), TACHO = ic('M3.5 5.5h13M8 5V3h4v2M5.2 5.5 6 17h8l.8-11.5');
 document.body.insertAdjacentHTML('beforeend', `<dialog class="ficha" id="ficha" aria-labelledby="fn"><div class="muro"><i class="repisa"></i></div><div class="arr"><button type="button" class="mas" id="fx">Volver</button><h2 class="t nom" id="fn"></h2></div><ul class="tira" id="tira"></ul>
 <div class="mover"><button type="button" class="flecha" id="fa" aria-label="Producto anterior"><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M20 4 4 20l16 16"/></svg></button><button type="button" class="flecha" id="fs" aria-label="Producto siguiente"><svg viewBox="0 0 24 40" aria-hidden="true"><path d="m4 4 16 16L4 36"/></svg></button></div>
 <div class="compra"><div class="que"><p><b id="fm"></b><span id="fc"></span></p></div><p class="precio" id="fp" aria-live="polite"></p><a class="btn" id="fd">Ver detalle</a></div></dialog>
-<dialog class="carrito" id="carrito" aria-labelledby="ct"><header><h2 class="t" id="ct">Tu carrito</h2><button class="redondo" id="cx" aria-label="Cerrar el carrito">${X}</button></header><ul id="cl"></ul><div class="vacio"><p class="t" style="font-size:1.6rem">Todavía no elegiste nada</p><button class="btn n" id="cv">Seguir mirando</button><div class="mono-caja" id="cm"></div></div><div class="pie"><p class="total"><span>Total</span><span id="cs"></span></p><a class="btn" id="cp" href="pagar.html">Ir a pagar</a></div></dialog>`);
-const F = $('#ficha'), C = $('#carrito'), monoCarrito = ponerMono($('#cm'), { busto: true });
+<dialog class="carrito" id="carrito" aria-labelledby="ct"><header><h2 class="t" id="ct">Tu carrito</h2><div class="mono-caja verde" id="cg"></div><button class="redondo" id="cx" aria-label="Cerrar el carrito">${X}</button></header><ul id="cl"></ul><div class="vacio"><p class="t" style="font-size:1.6rem">Todavía no elegiste nada</p><button class="btn n" id="cv">Seguir mirando</button><div class="mono-caja" id="cm"></div></div><div class="pie"><p class="total"><span>Total<small id="cn"></small></span><span class="t" id="cs" aria-live="polite"></span></p><a class="btn" id="cp" href="pagar.html">Ir a pagar</a></div></dialog>`);
+// silenciar, al lado del carrito
+$('[data-carrito]')?.insertAdjacentHTML('beforebegin', '<button class="voz" id="voz" data-sin-clic><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L12.5 19V5L7.6 9.5z" fill="currentColor"/><path class="on" d="M16 9.2a4 4 0 0 1 0 5.6M18.7 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="off" d="m16.4 9.4 5.2 5.2m0-5.2-5.2 5.2"/></svg></button>');
+const voz = $('#voz'), verVoz = () => { voz.setAttribute('aria-label', enSilencio() ? 'Activar el sonido' : 'Silenciar'); voz.title = voz.getAttribute('aria-label'); voz.classList.toggle('mudo', enSilencio()); };
+if (voz) { verVoz(); voz.onclick = () => { silenciar(!enSilencio()); verVoz(); }; }
+const F = $('#ficha'), C = $('#carrito'), monoCarrito = ponerMono($('#cm'), { busto: true }), monoArriba = ponerMono($('#cg'), { busto: true });
 // carrito, compartido con la tienda de Facu
 export const enCarrito = () => carrito;
 let carrito = []; try { carrito = (JSON.parse(localStorage.getItem('carrito')) || []).filter(i => de(i.id)); } catch {}
+const SUAVE = 'cubic-bezier(.23,1,.32,1)', clave = i => i.id + '|' + i.talle;
+let puesta = null;
 function pintar() {
   try { localStorage.setItem('carrito', JSON.stringify(carrito)); } catch {}
-  $$('.cuenta').forEach(c => c.textContent = carrito.reduce((s, i) => s + i.n, 0)); C.classList.toggle('sin', !carrito.length);
-  $('#cl').innerHTML = carrito.map((i, k) => { const p = de(i.id); return `<li><img src="${foto(i.id)}" alt=""><div><b>${nombre(p)}</b>${p.color}<br>${i.talle === 'único' ? 'Talle único' : 'Talle ' + i.talle}${i.n > 1 ? `, ${i.n} unidades` : ''}<br>${pesos(p.precio * i.n)}</div><button data-k="${k}" aria-label="Quitar ${nombre(p)}">Quitar</button></li>`; }).join('');
-  $('#cs').textContent = pesos(carrito.reduce((s, i) => s + i.n * de(i.id).precio, 0));
+  const n = carrito.reduce((s, i) => s + i.n, 0);
+  $$('.cuenta').forEach(c => c.textContent = n); C.classList.toggle('sin', !carrito.length); C.classList.toggle('uno', carrito.length === 1);
+  $('#cl').innerHTML = carrito.map((i, k) => { const p = de(i.id), N = nombre(p); return `<li data-c="${clave(i)}" class="${esGorra(p) ? 'g' : ''}" style="--c:${fondoDe(p)}"><a class="vidriera" href="producto.html?id=${i.id}" tabindex="-1" aria-hidden="true"><span><img src="${foto(i.id, carrito.length === 1)}" alt=""><img class="so" src="${foto(i.id).replace('/p/', '/s/')}" alt=""></span><i></i></a>
+<div class="cosa"><a href="producto.html?id=${i.id}"><b>${N}</b></a><span>${p.color}</span><span>${i.talle === 'único' ? 'Talle único' : 'Talle ' + i.talle}</span></div>
+<div class="cant" role="group" aria-label="Cantidad de ${N}"><button data-k="${k}" data-d="-1" aria-label="${i.n > 1 ? 'Uno menos' : 'Quitar'}">${i.n > 1 ? MENOS : TACHO}</button><output>${i.n}</output><button data-k="${k}" data-d="1" aria-label="Uno más">${MAS}</button></div><strong>${pesos(p.precio * i.n)}</strong></li>`; }).join('');
+  $('#cs').textContent = pesos(carrito.reduce((s, i) => s + i.n * de(i.id).precio, 0)); $('#cn').textContent = n === 1 ? '1 producto' : `${n} productos`;
+  document.dispatchEvent(new Event('carrito'));
 }
+// el mono del carrito se pone la última gorra que elegiste
+function vestirMono() { const g = carrito.findLast(i => esGorra(de(i.id)))?.id; if (g && g !== puesta) { puesta = g; monoArriba.vestir(de(g)); } else monoArriba.risa(); }
 export function agregar(id, talle, desde) {
-  const ya = carrito.find(i => i.id === id && i.talle === talle); ya ? ya.n++ : carrito.push({ id, talle, n: 1 }); pintar();
+  const ya = carrito.find(i => i.id === id && i.talle === talle); ya ? ya.n++ : carrito.push({ id, talle, n: 1 }); pintar(); sonar('clic', .4); setTimeout(() => sonar('suma', .8), CALMA ? 0 : 500);
   const d = $('.barra .cuenta'); if (CALMA || !d) return;
   const r = desde?.getBoundingClientRect(), b = d.getBoundingClientRect(), salto = () => d.animate([{ transform: 'none' }, { transform: 'scale(1.5)', offset: .4 }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.23,1,.32,1)' });
   if (!r) return salto();
@@ -33,8 +47,19 @@ export function agregar(id, talle, desde) {
   const dx = b.left + b.width / 2 - r.left - r.width / 2, dy = b.top + b.height / 2 - r.top - r.height / 2;
   v.animate([{ transform: 'none' }, { transform: `translate(${dx * .35}px,${dy * .35 - 90}px) scale(.55) rotate(-14deg)`, offset: .45 }, { transform: `translate(${dx}px,${dy}px) scale(.06) rotate(20deg)`, opacity: .6 }], { duration: 560, easing: 'cubic-bezier(.77,0,.175,1)' }).onfinish = () => { v.remove(); salto(); };
 }
-$('#cl').addEventListener('click', e => { const k = e.target.dataset.k; if (k) { carrito.splice(+k, 1); pintar(); } });
-const abrirCarrito = () => { C.showModal(); monoCarrito.risa(); };
+$('#cl').addEventListener('click', async e => {
+  const b = e.target.closest('[data-d]'); if (!b || C.dataset.saca) return; const i = carrito[+b.dataset.k], d = +b.dataset.d, c = clave(i), li = b.closest('li');
+  if (d < 0 && i.n === 1) { // se va para el costado y las de abajo suben a ocupar el lugar
+    sonar('saca', .6); const antes = new Map($$('li', $('#cl')).map(l => [l.dataset.c, l.getBoundingClientRect().top]));
+    if (!CALMA) { C.dataset.saca = 1; await li.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(60px)', opacity: 0 }], { duration: 170, easing: SUAVE, fill: 'forwards' }).finished.catch(() => {}); delete C.dataset.saca; }
+    const k = carrito.indexOf(i); if (k >= 0) carrito.splice(k, 1); pintar();
+    if (!CALMA) $$('li', $('#cl')).forEach(l => { const y = antes.get(l.dataset.c) - l.getBoundingClientRect().top; if (y) l.animate([{ transform: `translateY(${y}px)` }, { transform: 'none' }], { duration: 260, easing: SUAVE }); });
+    ($(`[data-k="${Math.min(k, carrito.length - 1)}"]`, $('#cl')) || $('#cv')).focus({ preventScroll: true }); return;
+  }
+  i.n += d; pintar(); const l = $$('li', $('#cl')).find(x => x.dataset.c === c); $(`[data-d="${d}"]`, l).focus({ preventScroll: true });
+  if (!CALMA) $('output', l).animate([{ transform: `translateY(${d * 9}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 170, easing: SUAVE });
+});
+const abrirCarrito = () => { C.showModal(); if (!carrito.length) return monoCarrito.risa(); vestirMono(); if (!CALMA) $$('li', $('#cl')).slice(0, 6).forEach((l, k) => l.animate([{ transform: 'translateX(46px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: 90 + k * 50, easing: SUAVE, fill: 'backwards' })); };
 $$('[data-carrito]').forEach(b => b.onclick = abrirCarrito); $('#cx').onclick = $('#cv').onclick = () => C.close(); C.onclick = e => { if (e.target === C) C.close(); };
 // ficha: la cámara se acerca a la pared. La que tocás queda al centro y las vecinas asoman a los costados
 const T = $('#tira'), CURVA = 'cubic-bezier(.77,0,.175,1)'; let act = null, origen = null, L = [], its = [], pos = 0, obj = 0, cq = 0, ta = 0, cerrando = false;
