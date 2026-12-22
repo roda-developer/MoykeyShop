@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moykey, zapatillas</title>
+<meta name="theme-color" content="#1b1719">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<!-- el local: zapas en una pared, gorras en la de atrás. Al cambiar de sección la cámara se da vuelta -->
+<main class="local"><div class="sala" id="sala">
+  <section class="cara" id="cara-zapas" data-s="zapas" aria-label="Zapatillas">
+    <div class="pared"></div>
+    <div class="escena"><div class="intro"><h1>Elegí tu próximo par.</h1><p>Tocá una zapa para verla de cerca.</p></div><ul class="mundo"></ul></div>
+  </section>
+  <section class="cara" id="cara-gorras" data-s="gorras" aria-label="Gorras">
+    <div class="pared"></div>
+    <div class="escena"><div class="intro"><h1>Elegí tu gorra.</h1><p>Tocá una para verla de cerca.</p></div><ul class="mundo gorras"></ul></div>
+  </section>
+  <div class="lateral" aria-hidden="true"><span>MOYKEY</span></div><div class="techo" aria-hidden="true"></div><div class="techo piso" aria-hidden="true"></div>
+</div></main>
+<canvas class="visor" id="visor" aria-label="Gorra en 3D, arrastrá para girarla"></canvas>
+
+<header class="barra">
+  <a class="logo" href="#" aria-label="Moykey, volver a la pared">Moykey</a>
+  <nav aria-label="Principal"><a href="#" id="navZapas">Zapatillas</a><a href="#gorras" id="navGorras">Gorras</a></nav>
+  <button class="abrir-carrito" id="abrirCarrito">Carrito <b id="cuenta">0</b></button>
+</header>
+<section class="ficha" id="ficha" aria-live="polite" inert>
+  <div class="titulo"><h2 id="fNombre"></h2>
+    <div class="girar" id="girar"><button type="button" id="ver3d">Girar en 3D</button><button type="button" data-a="0">Frente</button><button type="button" data-a="1.5708">Costado</button><button type="button" data-a="3.1416">Atrás</button><button type="button" id="listo3d">Listo</button></div></div>
+  <form class="compra" id="compra">
+    <div class="fila"><span id="fColor"></span><strong id="fPrecio"></strong></div>
+    <fieldset class="talles" id="talles"></fieldset>
+    <button class="agregar" type="submit"><span id="textoAgregar">Agregar al carrito</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></i></button>
+    <p class="aviso" id="aviso" role="status"></p>
+  </form>
+  <div class="mover"><a id="anterior" href="#">Anterior</a><a id="volver" href="#">Ver todas</a><a id="siguiente" href="#">Siguiente</a></div>
+</section>
+
+<dialog class="carrito" id="carrito" aria-labelledby="tCarrito">
+  <div class="cab"><h2 id="tCarrito">Tu carrito</h2><button id="cerrarCarrito">Cerrar</button></div>
+  <ul id="items"></ul><p class="total" id="total"></p>
+</dialog>
+<script src="productos.js"></script><script src="gorras.js"></script><script src="app.js"></script>
+</body>
+</html>
