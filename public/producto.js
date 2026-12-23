@@ -1,3 +1,5 @@
+import { botonVolver } from './volver.js';
+import './pie.js';
 import { ZAPAS, GORRAS, CALMA, $, $$, pesos, de, esGorra, foto, nombre, agregar } from './tienda.js';
 import { tarjeta, viajes } from './vitrina.js';
 const p = de(new URLSearchParams(location.search).get('id'));
@@ -5,7 +7,7 @@ if (!p) location.replace('catalogo.html'); else {
   const G = esGorra(p), cat = G ? 'catalogo.html?ver=gorras' : 'catalogo.html', D = window.DETALLES[p.id], F = $('#fotos');
   document.title = `${nombre(p)}, ${p.color}. Moykey Shop`; $(`[data-cat=${G ? 'gorras' : 'zapatillas'}]`).setAttribute('aria-current', 'page');
   $('#marca').textContent = p.marca; $('#nombre').textContent = p.nombre; $('#color').textContent = p.color; $('#precio').textContent = pesos(p.precio); $('#texto').textContent = D.texto;
-  $('#volver').href = $('#todas').href = cat; $('#volver').textContent = G ? 'Volver a gorras' : 'Volver a zapatillas'; $('#todas').textContent = G ? 'Ver todas las gorras' : 'Ver todas las zapatillas';
+  $('#volver').href = $('#todas').href = cat; botonVolver($('#volver')); $('#todas').textContent = G ? 'Ver todas las gorras' : 'Ver todas las zapatillas';
   $('#puntos').innerHTML = Object.entries({ Marca: p.marca, Color: p.color, ...D.puntos }).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   // zapatillas: la foto entera y tres acercamientos de esa misma foto. Gorras: cuatro vistas del modelo
   const vista = (n, alt) => `<li><img src="img/gorras/${p.id}-${n}.webp" width="900" height="900" loading="lazy" alt="${nombre(p)}, ${alt}"></li>`, cerca = (n, alt) => { const [x, y] = D.fotos[n]; return `<li class="de-cerca ${n}"><img src="${foto(p.id, true)}" style="--x:${x};--y:${y}" loading="lazy" alt="${nombre(p)}, detalle ${alt}"></li>`; };

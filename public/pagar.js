@@ -1,4 +1,7 @@
 import { $, $$, pesos, de, foto, nombre, enCarrito } from './tienda.js';
+import './pie.js';
+import { botonVolver } from './volver.js';
+botonVolver($('#volver'));
 const f = $('#pago'), envio = () => f.entrega.value === 'envio';
 function resumen() {
   const c = enCarrito(), total = c.reduce((s, i) => s + i.n * de(i.id).precio, 0);

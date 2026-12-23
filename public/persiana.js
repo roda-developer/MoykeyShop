@@ -1,5 +1,7 @@
 import { ZAPAS, GORRAS, CALMA, $, $$, pesos, foto, agregar, avance, alScroll, celu, nombre } from './tienda.js';
 import { ponerMono, monoSVG } from './comun/mono.js';
+import { chapa } from './chapa.js';
+import { dondeEstaba } from './volver.js';
 import { CHOFER, CODO } from './carro.js';
 import { ROPA } from './comun/cuerpo.js';
 import { reja, roce, aerosol, sonar, motor } from './sonido.js';
@@ -8,20 +10,13 @@ const FAVORITAS = ['oliva', 'marron', 'airforce', 'naranja', 'jordan4', 'jordan1
 $('#pared').innerHTML = FAVORITAS.map(id => ZAPAS.find(p => p.id === id)).filter(Boolean).map((p, i) => `<li class="par-li" style="display:contents"><a class="par" href="#${p.id}" data-ver="${p.id}" aria-label="${nombre(p)}, ${p.color}, ${pesos(p.precio)}"><span class="z"><b><img src="${foto(p.id)}" data-id="${p.id}" alt="" ${i < 2 ? 'loading="lazy"' : ''}><img class="so" src="${foto(p.id).replace('/p/', '/s/')}" alt="" ${i < 2 ? 'loading="lazy"' : ''}></b></span><span class="est"></span><span class="i"><span>${p.nombre}</span><b>${pesos(p.precio)}</b></span></a></li>`).join('');
 const mural = ponerMono($('#monoMural'), { busto: true, titulo: 'El mono de Moykey pintado en la persiana' });
 const cierre = ponerMono($('#monoCierre'), { busto: true, lata: dibujoLata('var(--lata)', 9), titulo: 'El mono de Moykey con un aerosol en la mano' });
-/* las tablas suenan a chapa: por donde pasás, vibran */
-function chapa(caja, zona, n = celu() ? 34 : 38) {
-  const t = []; for (let i = 0; i < n; i++) { const e = document.createElement('i'); caja.append(e); t.push({ e, y: 0, v: 0 }); }
-  let corre = 0, ult = null; const paso = () => { let q = 0; for (let i = 0; i < n; i++) { const a = t[i], l = t[i - 1]?.y || 0, r = t[i + 1]?.y || 0; a.v = (a.v - a.y * .16 + (l + r - 2 * a.y) * .2) * .86; } for (const a of t) { a.y += a.v; q = Math.max(q, Math.abs(a.y), Math.abs(a.v)); a.e.style.transform = `translateY(${a.y * 5}px) scaleY(${1 + a.y * .22})`; } corre = q > .01 ? requestAnimationFrame(paso) : 0; };
-  const golpe = (f, k) => { if (CALMA) return; const i = Math.round(f * (n - 1)); for (let d = -2; d <= 2; d++) if (t[i + d]) t[i + d].v += k * (1 - Math.abs(d) / 3); corre ||= requestAnimationFrame(paso); };
-  zona.addEventListener('pointermove', e => { const r = zona.getBoundingClientRect(), f = (e.clientY - r.top) / r.height; if (ult !== null && Math.abs(f - ult) > .008) { golpe(f, Math.max(-.7, Math.min(.7, (f - ult) * 14))); roce(Math.min(.3, .07 + Math.abs(f - ult) * 2)); } ult = f; }, { passive: true });
-  return golpe;
-}
 const P = $('#persiana'), P2 = $('#persiana2'), golpe = chapa($('#tablas'), P), golpe2 = chapa($('#tablas2'), P2);
 // el pie es la misma persiana que sigue: también vibra y suena, pero ahí no se pinta
 const pie = $('.pintadas'), tabla = innerHeight / (celu() ? 34 : 38), golpe3 = chapa($('#tablas3'), pie, Math.ceil(pie.offsetHeight / tabla) + 4);
 pie.addEventListener('click', e => { if (e.target.closest('a')) return; const r = pie.getBoundingClientRect(), f = (e.clientY - r.top) / r.height; golpe3(f, 1.7); reja(f); cierre.risa(); });
 /* entra cerrada, sube hasta la mitad y frena; el scroll termina de abrirla */
 const E = $('#inicio'), Z = $('#cierre'), H = $('#historia'), Q = $('#pantalla'), l1 = $('.l1'), l2 = $('.l2'), cam = $('#camioneta'), calle = cam.parentElement;
+dondeEstaba();
 let intro = CALMA || scrollY > 40 || sessionStorage.getItem('abierta') ? 1 : 0, antes = 0, bajada = 0;
 function dibujar() {
   const p = avance(E), a = Math.min(1, p / .72), y = 35 * intro + 67 * a;
@@ -51,7 +46,8 @@ function probar(p) {
 }
 function ajustar() { const h = $('#modelo'); h.style.fontSize = '100px'; const r = document.createRange(); r.selectNodeContents(h); h.style.fontSize = Math.min(innerHeight * .27, 100 * (innerWidth - (celu() ? 28 : 70)) / r.getBoundingClientRect().width) + 'px'; }
 addEventListener('resize', ajustar); document.fonts?.ready.then(ajustar);
-probar(GORRAS[3]);
+let puesta; try { puesta = GORRAS.find(p => p.id === sessionStorage.getItem('gorra')); } catch {} probar(puesta || GORRAS[3]); // al volver, sigue con la que le habías puesto
+addEventListener('pagehide', () => { try { sessionStorage.setItem('gorra', g.id); } catch {} });
 // la gorra puesta queda siempre a la vista en la percha
 const centrar = suave => { const b = $('[aria-pressed=true]', lista)?.parentElement; if (b && ENTERAS.matches) irA(b.offsetLeft - lista.firstChild.offsetLeft - (lista.clientWidth - b.offsetWidth) / 2, suave); else if (b) lista.scrollTo({ left: b.offsetLeft - (lista.clientWidth - b.offsetWidth) / 2, behavior: suave && !CALMA ? 'smooth' : 'instant' }); };
 /* en compu entran siempre gorras enteras: la fila avanza de a gorras y nunca frena con una por la mitad */

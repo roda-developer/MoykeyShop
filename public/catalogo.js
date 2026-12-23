@@ -1,5 +1,7 @@
 import { ZAPAS, GORRAS, CALMA, $, $$ } from './tienda.js';
+import './pie.js';
 import { tarjeta, viajes } from './vitrina.js';
+import { dondeEstaba, botonVolver } from './volver.js';
 const lista = $('#lista'), chips = $('#chips'), ORDEN = { '': 'Ordenar por precio', menor: 'De menor a mayor', mayor: 'De mayor a menor' };
 const estado = () => { const q = new URLSearchParams(location.search); return { ver: q.get('ver') === 'gorras' ? 'gorras' : 'zapatillas', de: q.get('de') || '', orden: q.get('orden') in ORDEN ? q.get('orden') : '' }; };
 const url = e => { const q = new URLSearchParams(); if (e.ver === 'gorras') q.set('ver', 'gorras'); if (e.de) q.set('de', e.de); if (e.orden) q.set('orden', e.orden); return 'catalogo.html' + (q.size ? '?' + q : ''); };
@@ -23,4 +25,4 @@ chips.onclick = e => { const b = e.target.closest('.chip'); if (b) cambiar({ ...
 $('#orden').onclick = () => { const e = estado(); cambiar({ ...e, orden: { '': 'menor', menor: 'mayor', mayor: '' }[e.orden] }); };
 $$('[data-cat]').forEach(a => a.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); if (estado().ver !== a.dataset.cat) cambiar({ ver: a.dataset.cat, de: '', orden: '' }, true); scrollTo({ top: 0, behavior: CALMA ? 'instant' : 'smooth' }); }));
 addEventListener('popstate', pintar);
-pintar(); viajes(lista);
+pintar(); viajes(lista); dondeEstaba(); botonVolver($('#volver'), ['index.html']);

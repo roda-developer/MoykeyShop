@@ -37,7 +37,7 @@ const brazoLata = l => `<g class="m-spray" stroke-linejoin="round" stroke-lineca
 <path class="L" fill="var(--remera)" d="M800 1490Q950 1490 1060 1610Q1170 1730 1236 1880Q1180 2010 1044 2082Q930 2040 850 1900Q800 1700 800 1490Z"/><path fill="var(--remera2)" d="M812 1690Q830 1840 862 1894Q936 2026 1044 2070Q1110 2036 1160 1980Q1030 1990 940 1900Q860 1820 812 1690Z"/><path class="f" d="M1184 1850Q1130 1970 1008 2036M900 1640Q940 1730 1010 1770M980 1620Q1010 1670 1060 1700"/></g>`;
 // "cuerpo": otro cuerpo para la misma cabeza (el del carrito, que va empujando)
 export function monoSVG(op = {}) { const s = dibujo(op); if (!op.cuerpo) return s; const a = s.indexOf('<g class="m-cuerpo">'), b = s.indexOf('<g class="m-cuello"', a); return s.slice(0, a) + op.cuerpo + s.slice(b); }
-function dibujo({ detras = '', delante = '', marco = '', busto = false, titulo = 'El mono de Moykey', vuelta = false, lata = '', piernas = '' } = {}) {
+function dibujo({ detras = '', delante = '', marco = '', busto = false, titulo = 'El mono de Moykey', vuelta = false, lata = '', piernas = '', brazo = '' } = {}) {
   const u = 'm' + ++serie;
   return `<svg class="mono-svg" viewBox="${marco ? marco : busto ? '-190 30 1480 2230' : '-450 30 1740 3710'}" role="img" aria-label="${titulo}">
 <defs><clipPath id="${u}a"><path d="M525 682C556 622 590 606 752 590L770 660C760 708 700 726 640 723C590 721 550 712 525 682Z"/></clipPath><clipPath id="${u}b"><path d="M804 682C818 620 850 580 885 577C916 580 942 620 958 665C950 706 916 716 880 716C846 716 814 706 804 682Z"/></clipPath></defs>
@@ -46,13 +46,13 @@ ${busto || piernas ? '' : `<g class="m-pie m-izq">${ZAPA}</g><g class="m-pie m-d
 <path class="l" fill="#8a6d3b" d="M368 636Q388 646 389 662Q386 684 374 694L360 680Z"/>
 <path class="l" fill="#232326" d="M190 604Q160 630 153 652Q152 680 156 696Q139 716 139 742L141 768Q134 786 131 802Q146 842 168 850Q196 856 218 848Q240 806 249 772Q246 818 252 852Q278 860 300 850Q296 818 312 806Q346 802 376 806Q382 786 377 768L372 726Q382 708 372 692L366 660Z"/>
 <path fill="#fff" d="M166 736Q152 762 144 786Q140 812 162 836Q186 834 222 812Q300 772 376 730Q318 752 262 768Q200 794 172 780Q160 766 166 736Z"/><path fill="none" stroke="#0b0b0d" stroke-width="4" d="M249 740L248 776L238 806M262 736L254 768"/>`}
-<path class="l" fill="#7d6437" d="M118 560Q118 600 130 614Q142 634 158 644L192 612L180 560Z"/><path fill="#4a3112" d="M150 566Q168 590 190 604L180 560Z"/>${piernas ? `<g transform="matrix(.26205 0 0 .26205 132.075 14.151)">${piernas}</g>` : ''}${lata || piernas ? '' : `<path class="l" fill="var(--remera)" d="M326 402Q346 412 356 446Q372 474 378 502Q372 524 358 536L346 520Z"/>`}
+<path class="l" fill="#7d6437" d="M118 560Q118 600 130 614Q142 634 158 644L192 612L180 560Z"/><path fill="#4a3112" d="M150 566Q168 590 190 604L180 560Z"/>${piernas ? `<g transform="matrix(.26205 0 0 .26205 132.075 14.151)">${piernas}</g>` : ''}${lata || piernas || brazo ? '' : `<path class="l" fill="var(--remera)" d="M326 402Q346 412 356 446Q372 474 378 502Q372 524 358 536L346 520Z"/>`}
 <path class="l" fill="var(--remera)" d="M216 398Q186 400 170 408Q154 420 150 434Q124 474 106 504L89 535Q102 556 124 566Q146 574 172 571L187 560Q184 590 190 610Q226 642 266 651Q300 658 322 655Q348 670 364 679Q376 660 372 620Q368 560 356 500Q352 450 340 420Q328 402 302 397Q292 428 256 432Q222 424 216 398Z"/>
 <path fill="var(--remera2)" d="M342 432Q354 480 357 520Q371 590 369 640Q370 664 362 672Q352 664 346 660Q362 630 354 560Q350 490 342 432ZM192 470Q198 510 214 522L200 524Q202 552 206 578Q188 560 188 530ZM98 536Q124 558 170 562L168 567Q124 566 98 536Z"/>
 <path fill="none" stroke="#0b0b0d" stroke-width="3.6" d="M191 470Q184 520 187 560M193 478Q198 508 213 522M197 540Q198 560 205 576M213 408Q224 440 258 442Q296 438 308 404"/>
 ${PIPA}
 </g></g>
-${lata ? brazoLata(lata) : ''}<g class="m-cuello" stroke-linejoin="round" stroke-linecap="round"><path class="L" fill="#7d6437" d="M450 1200Q376 1280 356 1370L338 1470Q400 1590 530 1586Q650 1576 686 1465L684 1300Z"/><path fill="#4a3112" d="M425 1240Q520 1330 684 1340L682 1385Q590 1400 520 1370Q460 1330 425 1240Z"/>
+${lata ? brazoLata(lata) : ''}${brazo}<g class="m-cuello" stroke-linejoin="round" stroke-linecap="round"><path class="L" fill="#7d6437" d="M450 1200Q376 1280 356 1370L338 1470Q400 1590 530 1586Q650 1576 686 1465L684 1300Z"/><path fill="#4a3112" d="M425 1240Q520 1330 684 1340L682 1385Q590 1400 520 1370Q460 1330 425 1240Z"/>
 <path fill="none" stroke="#0b0b0d" stroke-width="9" d="M424 1200Q412 1330 505 1440M372 1360Q400 1470 470 1530M660 1420Q650 1480 600 1520"/><g fill="#0b0b0d"><path d="M372 1390q40 0 58 26q-40 4-58-26zM368 1420q10 40 0 60q-18-24 0-60zM400 1440q46-4 66 24q-44 6-66-24zM402 1460q10 34 6 54q-22-18-6-54zM440 1482q50-2 66 28q-46 2-66-28zM442 1498q14 20 8 44q-22-14-8-44zM612 1460q18-34 50-32q-8 36-50 32zM604 1494q-14-24-4-44q18 20 4 44zM630 1510q0-30 30-46q4 34-30 46z"/></g></g>
 <g class="m-cabeza" stroke-linejoin="round" stroke-linecap="round">
 <path class="L" fill="#7d6437" d="M372 620C330 300 540 170 690 170C890 170 1000 340 1006 610L960 900L520 1300L420 1330C350 1270 322 1190 326 1080C330 930 352 780 372 620Z"/>
@@ -89,7 +89,7 @@ export function ponerMono(caja, op = {}) {
   const q = s => [...caja.querySelectorAll(s)], fr = op.vuelta ? '.m-frente ' : '', [cab] = q(fr + '.m-cabeza'), [cab2] = q('.m-cab2'), pup = q('.m-pupila'), par = q('.m-parpado'), gorras = q('.m-gorra'), [gorra] = q(fr + '.m-gorra'), [hoc] = q('.m-hocico');
   const m = { visible: false, x: 0, y: 0, vx: 0, vy: 0, ojos: 0, giro: 0, mirar: null,
     paso() {
-      const r = caja.getBoundingClientRect(), [tx, ty] = m.mirar ? m.mirar() : [mx, my];
+      const r = caja.getBoundingClientRect(), [tx, ty] = m.mirar ? m.mirar() : m.fijo ? m.fijo() : [mx, my]; // fijo: mira un punto quieto; a diferencia de mirar, deja descansar el bucle
       const gx = Math.max(-1, Math.min(1, (tx - r.left - r.width * .55) / (innerWidth * .4))), gy = Math.max(-1, Math.min(1, (ty - r.top - r.height * (op.busto ? .32 : .18)) / (innerHeight * .45)));
       m.vx = (m.vx + (gx - m.x) * .06) * .78; m.vy = (m.vy + (gy - m.y) * .06) * .78; m.x += m.vx; m.y += m.vy;
       cab.style.transform = `translate(${m.x * 22}px,${m.y * 16}px) rotate(${m.x * 4.5 + m.y * 1.5}deg)`;
@@ -99,6 +99,7 @@ export function ponerMono(caja, op = {}) {
       par.forEach(p => p.style.translate = `0 ${-14 - Math.max(0, -m.y) * 40 - m.ojos * 60}px`);
       return Math.abs(m.vx) + Math.abs(m.vy) + Math.abs(gx - m.x) + Math.abs(gy - m.y) > .004 || !!m.mirar;
     },
+    despertar: prender,
     parpadear() { if (!CALMA) par.forEach(p => p.animate([{ transform: 'none' }, { transform: 'translateY(74px)', offset: .4 }, { transform: 'none' }], { duration: 190, easing: 'ease-in-out' })); },
     sorpresa() { m.ojos = 1; prender(); m.vx += .0001; clearTimeout(m.t); m.t = setTimeout(() => { m.ojos = 0; m.vx += .02; prender(); }, 900); },
     // la gorra vieja vuela y la nueva cae
