@@ -3,7 +3,7 @@
 <title>Moykey Shop, zapatillas y gorras en Moreno</title><meta name="description" content="Zapatillas y gorras. Dos locales en Moreno: Av. Libertador 541 y Ecuador 6072."><meta name="robots" content="noindex"><meta name="theme-color" content="#0b0b0c"><link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css"><link rel="stylesheet" href="comun/mono.css"><link rel="stylesheet" href="persiana.css"></head><body>
-<header class="barra"><a class="marca" href="#inicio"><img src="comun/img/logo.svg" alt="Moykey, ir al inicio"></a><a href="catalogo.html">Zapatillas</a><a href="catalogo.html?ver=gorras">Gorras</a><button data-carrito aria-label="Abrir el carrito"><span class="solo-compu">Carrito</span><span class="cuenta">0</span></button></header>
+<header class="barra"><a class="marca" href="#inicio"><img src="comun/img/logo.svg" alt="Moykey, ir al inicio"></a><a href="catalogo.html">Zapatillas</a><a href="catalogo.html?ver=gorras">Gorras</a><button data-carrito aria-label="Abrir el carrito"><span class="mini mono-caja carro" aria-hidden="true"></span><span class="cuenta">0</span></button></header>
 <main>
 <section class="entrada" id="inicio"><span class="ancla" id="zapatillas"></span><div class="escena">
   <div class="local" id="local"><h2 class="t lema">Elegí tu próximo par</h2><p class="favs">Las favoritas de Moykey</p><ul class="pared" id="pared"></ul><a class="btn n todas" href="catalogo.html">Ver todas las zapatillas</a></div>
@@ -30,7 +30,7 @@
 
 <section class="cierre" id="cierre"><div class="escena"><div class="vereda"><p class="t">Cerramos con tu firma</p></div>
   <div class="persiana baja" id="persiana2"><div class="mural"><div class="mono-caja verde" id="monoCierre"></div></div><div class="tablas" id="tablas2" aria-hidden="true"></div><canvas id="muro" aria-label="Persiana para firmar con aerosol"></canvas>
-  <div class="aerosol" id="aerosol"><p class="t">Dejá tu firma</p><div class="latas" id="latas" role="group" aria-label="Color del aerosol"></div><div class="dos"><button class="btn" id="agarrar">Agarrar el aerosol</button><button class="btn b" id="borrar" hidden>Borrar</button><button class="btn" id="guardar" hidden>Guardar mi firma</button></div></div><div class="zocalo"></div></div></div></section>
+  <div class="aerosol" id="aerosol"><div class="titulo"><p class="t">Dejá tu firma</p><button class="btn b" id="suelta" hidden>Listo</button></div><div class="latas" id="latas" role="group" aria-label="Color del aerosol"></div><div class="dos"><button class="btn" id="agarrar">Agarrar el aerosol</button><button class="btn b" id="borrar" hidden>Borrar</button><button class="btn" id="guardar" hidden>Guardar mi firma</button></div></div><div class="zocalo"></div></div></div></section>
 </main>
 <footer><a href="https://www.instagram.com/moykey_shop/" target="_blank" rel="noopener">Instagram</a><a href="https://wa.me/c/5491122867880" target="_blank" rel="noopener">WhatsApp Moreno Centro</a><p>Demo de Roda. Precios de prueba.</p></footer>
 <script src="datos/productos.js" defer></script><script src="datos/gorras.js" defer></script><script type="module" src="persiana.js"></script></body></html>

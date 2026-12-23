@@ -54,11 +54,13 @@
 .camioneta{position:absolute;left:0;bottom:26px;width:clamp(210px,31vw,460px);will-change:transform}.camioneta svg{display:block;overflow:visible}
 /* cierre */
 .cierre{position:relative;height:200svh;margin-top:-1px}.cierre .escena{background:#38393c}.vereda{position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-align:center;padding:20px}.vereda .t{font-size:clamp(3rem,11vw,11rem)}
-.baja .mural{height:calc(100% - var(--barra))}#monoCierre{position:absolute;left:0;bottom:0;height:86svh;aspect-ratio:1480/2230;overflow:hidden}
+.baja .mural{height:calc(100% - var(--barra))}#monoCierre{position:absolute;left:0;bottom:0;height:86svh;aspect-ratio:1480/2230;clip-path:inset(-10% -40% 0 0)}
+#monoMural,#monoCierre{--pipa:#fff}
 #muro{position:absolute;inset:0;z-index:2;width:100%;height:100%;touch-action:pan-y}.pintando #muro{touch-action:none;cursor:none}
 .aerosol{position:absolute;z-index:4;right:clamp(18px,4vw,64px);bottom:clamp(38px,7svh,70px);color:#fff;pointer-events:none;max-width:440px}.aerosol button{pointer-events:auto}.aerosol .t{font-size:clamp(2rem,4vw,3.8rem)}
-.latas{display:flex;gap:6px;margin:18px 0}.lata{width:46px;height:74px;border:0;background:none;padding:0;transition:transform .2s var(--sale)}.lata svg{width:100%;height:100%;display:block}.lata[aria-pressed=true]{transform:translateY(-14px)}
-.punta{position:fixed;z-index:50;left:0;top:0;width:54px;pointer-events:none;opacity:0}
+.titulo{display:flex;align-items:center;justify-content:space-between;gap:12px}#suelta{flex:none;min-height:44px;padding:0 16px}@media(hover:hover) and (pointer:fine){#suelta{display:none}}
+.latas{display:flex;gap:10px;margin:26px 0 20px}.lata{width:68px;height:152px;border:0;background:none;padding:0;transition:transform .2s var(--sale)}.lata svg{width:100%;height:100%;display:block;transform-origin:50% 100%;filter:drop-shadow(0 6px 5px #0008)}.lata[aria-pressed=true]{transform:translateY(-14px)}
+.punta{position:fixed;z-index:50;left:0;top:0;width:60px;pointer-events:none;opacity:0;transform-origin:30px 6px}
 footer{background:#0b0b0c;color:#fff;display:flex;flex-wrap:wrap;gap:8px 28px;padding:26px clamp(18px,4vw,64px) 34px}footer p{margin-left:auto;color:#b7b8bb}footer a{text-underline-offset:5px;padding:11px 0}
 @media(max-width:560px),(max-width:760px) and (min-height:501px){.solo-compu{display:none}.barra a:not(.marca){font-size:.95rem}
  .entrada{height:220svh}.local{padding:0}.lema{padding:18px 18px 0}
@@ -70,7 +72,7 @@ footer{background:#0b0b0c;color:#fff;display:flex;flex-wrap:wrap;gap:8px 28px;pa
  .percha{height:112px;padding:0 10px}.percha li{flex-basis:104px}.percha button{height:96px}
  .pantalla{width:92vw}.linea{font-size:25vw}.verlo{top:auto;bottom:-70px;left:0}.l1{top:20svh}.l2{bottom:14svh}
  .locales li a{flex-direction:column;gap:8px}.dir{font-size:12.4vw}.calle{height:190px}
- #monoCierre{height:auto;width:min(86vw,46svh);left:0;bottom:262px}.aerosol{left:0;right:0;bottom:15px;max-width:none;background:#0b0b0c;padding:18px 18px 20px;height:248px}.aerosol .dos .btn{flex:1;padding:0 8px}footer p{margin-left:0;width:100%}}
+ #monoCierre{--w:min(82vw,39svh);aspect-ratio:auto;width:calc(var(--w)*1.2);height:calc(var(--w)*1.507);left:calc(50vw - var(--w)*.57);bottom:calc(246px - var(--w)*.358);clip-path:none;-webkit-mask:linear-gradient(#000 80%,#0000);mask:linear-gradient(#000 80%,#0000)}#monoCierre .mono-svg{width:var(--w)}.aerosol{left:0;right:0;bottom:15px;max-width:none;/* sobre la reja, sin panel: de acá para abajo el dedo desliza y no pinta */background:linear-gradient(#0b0b0c00,#0b0b0c8c 60%);padding:12px 18px 14px;height:226px;pointer-events:auto;touch-action:pan-y}.aerosol .t{font-size:1.7rem}.titulo{min-height:44px}.latas{justify-content:space-around;margin:12px 0 10px}.lata{width:52px;height:84px;touch-action:pan-y}.lata[aria-pressed=true]{transform:translateY(-7px)}.punta{width:44px;margin-left:8px}.aerosol .dos .btn{flex:1;padding:0 8px}footer p{margin-left:0;width:100%}}
 @media(prefers-reduced-motion:reduce){.historia{height:100svh}.cierre{height:100svh}}
 
 /* ---------- adaptación por pantalla ---------- */
@@ -106,7 +108,7 @@ footer{background:#0b0b0c;color:#fff;display:flex;flex-wrap:wrap;gap:8px 28px;pa
  .dato{bottom:104px}.dato .invita{display:none}.mas-gorras{bottom:104px}.dato>div{width:286px;margin-left:auto}.dato .cual{margin-bottom:8px}.dato .dos{flex-wrap:nowrap}.dato .btn{flex:1;padding:0 10px}
  .linea{font-size:13vw}.pantalla{width:92svh}.verlo{left:10px;top:10px}
  .todas{align-self:start;margin-top:8px;min-height:44px}
- .aerosol{bottom:28px}.latas{margin:10px 0}.lata{width:40px;height:62px}
+ .aerosol{bottom:28px}.latas{margin:16px 0 10px}.lata{width:42px;height:94px}
 }
 @media(prefers-reduced-motion:reduce){.historia,.cierre{height:100svh}}
 /* en el celu las de la pared no se achican tanto: hay que reconocerlas */

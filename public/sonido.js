@@ -21,9 +21,11 @@ const RECETAS = {
   clic: () => pista(.09, d => { ruido(d, 0, .0025, .5, .8); timbre(d, 0, [[azar(300, 330), .8, .011], [azar(890, 940), .3, .006]]); }),
   // algo que cae adentro de la caja de cartón
   suma: () => pista(.34, d => { ruido(d, 0, .02, .1, 2.4); timbre(d, 0, [[132, .9, .045], [205, .45, .035]]); ruido(d, .085, .012, .14, 1.1); timbre(d, .085, [[168, .4, .03]]); }),
+  // la bolita adentro de la lata cuando la agitás
+  bolita: () => pista(.46, d => { for (let i = 0, t = 0; i < 6; i++, t += azar(.055, .08)) { ruido(d, t, .003, .7, .7); timbre(d, t, [[azar(1900, 2300), .5, .014], [azar(3400, 3900), .35, .01], [azar(880, 960), .3, .02]]); } }),
   saca: () => pista(.2, d => { ruido(d, 0, .035, .22, 1); timbre(d, 0, [[190, .3, .03]]); }),
 };
-const VARIAS = { reja: 3, tabla: 4, clic: 2, suma: 1, saca: 1 };
+const VARIAS = { reja: 3, tabla: 4, clic: 2, suma: 1, saca: 1, bolita: 2 };
 const una = n => { const l = listos[n] ||= []; if (l.length < VARIAS[n]) l.push(RECETAS[n]()); return l[Math.floor(Math.random() * l.length)]; };
 // se preparan de a uno cuando la página está quieta, así el primer golpe no la traba
 const cola = Object.entries(VARIAS).flatMap(([n, c]) => Array(c).fill(n)), rato = window.requestIdleCallback || (f => setTimeout(f, 120));

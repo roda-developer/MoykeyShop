@@ -1,5 +1,5 @@
-import { ponerMono } from './comun/mono.js';
-import { sonar, silenciar, enSilencio } from './sonido.js';
+import { ponerCarro } from './carro.js';
+import { sonar, roce, silenciar, enSilencio } from './sonido.js';
 export const ZAPAS = window.PRODUCTOS, GORRAS = window.GORRAS, TODO = [...ZAPAS, ...GORRAS];
 export const CALMA = matchMedia('(prefers-reduced-motion:reduce)').matches, celu = () => innerWidth <= 560 || innerWidth <= 760 && innerHeight > 500;
 export const $ = (s, d = document) => d.querySelector(s), $$ = (s, d = document) => [...d.querySelectorAll(s)];
@@ -15,52 +15,61 @@ const ic = d => `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" str
 document.body.insertAdjacentHTML('beforeend', `<dialog class="ficha" id="ficha" aria-labelledby="fn"><div class="muro"><i class="repisa"></i></div><div class="arr"><button type="button" class="mas" id="fx">Volver</button><h2 class="t nom" id="fn"></h2></div><ul class="tira" id="tira"></ul>
 <div class="mover"><button type="button" class="flecha" id="fa" aria-label="Producto anterior"><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M20 4 4 20l16 16"/></svg></button><button type="button" class="flecha" id="fs" aria-label="Producto siguiente"><svg viewBox="0 0 24 40" aria-hidden="true"><path d="m4 4 16 16L4 36"/></svg></button></div>
 <div class="compra"><div class="que"><p><b id="fm"></b><span id="fc"></span></p></div><p class="precio" id="fp" aria-live="polite"></p><a class="btn" id="fd">Ver detalle</a></div></dialog>
-<dialog class="carrito" id="carrito" aria-labelledby="ct"><header><h2 class="t" id="ct">Tu carrito</h2><div class="mono-caja verde" id="cg"></div><button class="redondo" id="cx" aria-label="Cerrar el carrito">${X}</button></header><ul id="cl"></ul><div class="vacio"><p class="t" style="font-size:1.6rem">Todavía no elegiste nada</p><button class="btn n" id="cv">Seguir mirando</button><div class="mono-caja" id="cm"></div></div><div class="pie"><p class="total"><span>Total<small id="cn"></small></span><span class="t" id="cs" aria-live="polite"></span></p><a class="btn" id="cp" href="pagar.html">Ir a pagar</a></div></dialog>`);
+<dialog class="carrito" id="carrito" aria-labelledby="ct"><header id="cg"><h2 class="vh" id="ct">Tu carrito</h2><img class="pintada" src="comun/img/moykey-shop.webp" alt=""><div class="mono-caja carro" id="cm"></div><button class="redondo" id="cx" aria-label="Cerrar el carrito">${X}</button></header><ul id="cl"></ul><div class="vacio"><p class="t" style="font-size:1.6rem">Todavía no elegiste nada</p><button class="btn n" id="cv">Seguir mirando</button></div><div class="pie"><p class="total"><span>Total<small id="cn"></small></span><span class="t" id="cs" aria-live="polite"></span></p><a class="btn" id="cp" href="pagar.html">Ir a pagar</a></div></dialog>`);
 // silenciar, al lado del carrito
 $('[data-carrito]')?.insertAdjacentHTML('beforebegin', '<button class="voz" id="voz" data-sin-clic><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L12.5 19V5L7.6 9.5z" fill="currentColor"/><path class="on" d="M16 9.2a4 4 0 0 1 0 5.6M18.7 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="off" d="m16.4 9.4 5.2 5.2m0-5.2-5.2 5.2"/></svg></button>');
 const voz = $('#voz'), verVoz = () => { voz.setAttribute('aria-label', enSilencio() ? 'Activar el sonido' : 'Silenciar'); voz.title = voz.getAttribute('aria-label'); voz.classList.toggle('mudo', enSilencio()); };
 if (voz) { verVoz(); voz.onclick = () => { silenciar(!enSilencio()); verVoz(); }; }
-const F = $('#ficha'), C = $('#carrito'), monoCarrito = ponerMono($('#cm'), { busto: true }), monoArriba = ponerMono($('#cg'), { busto: true });
+const F = $('#ficha'), C = $('#carrito'), carro = ponerCarro($('#cm')), MINI = $('.barra .mini'), mini = MINI && ponerCarro(MINI);
 // carrito, compartido con la tienda de Facu
 export const enCarrito = () => carrito;
 let carrito = []; try { carrito = (JSON.parse(localStorage.getItem('carrito')) || []).filter(i => de(i.id)); } catch {}
 const SUAVE = 'cubic-bezier(.23,1,.32,1)', clave = i => i.id + '|' + i.talle;
-let puesta = null;
+let puesta = null, ultimo = null;
+// lo que va adentro del carro, con lo último que tocaste arriba de todo
+const enCarro = () => [...carrito].sort((a, b) => (clave(a) === ultimo) - (clave(b) === ultimo)).flatMap(i => Array(Math.min(i.n, 12)).fill({ foto: foto(i.id), gorra: esGorra(de(i.id)) }));
 function pintar() {
   try { localStorage.setItem('carrito', JSON.stringify(carrito)); } catch {}
   const n = carrito.reduce((s, i) => s + i.n, 0);
-  $$('.cuenta').forEach(c => c.textContent = n); C.classList.toggle('sin', !carrito.length); C.classList.toggle('uno', carrito.length === 1);
-  $('#cl').innerHTML = carrito.map((i, k) => { const p = de(i.id), N = nombre(p); return `<li data-c="${clave(i)}" class="${esGorra(p) ? 'g' : ''}" style="--c:${fondoDe(p)}"><a class="vidriera" href="producto.html?id=${i.id}" tabindex="-1" aria-hidden="true"><span><img src="${foto(i.id, carrito.length === 1)}" alt=""><img class="so" src="${foto(i.id).replace('/p/', '/s/')}" alt=""></span><i></i></a>
+  $$('.cuenta').forEach(c => c.textContent = n); $('[data-carrito]')?.setAttribute('aria-label', `Abrir el carrito, ${n === 1 ? '1 producto' : n + ' productos'}`); C.classList.toggle('sin', !carrito.length); carro.pintar(enCarro()); mini?.pintar(enCarro());
+  $('#cl').innerHTML = carrito.map((i, k) => { const p = de(i.id), N = nombre(p); return `<li data-c="${clave(i)}" class="${esGorra(p) ? 'g' : ''}" style="--c:${fondoDe(p)}"><a class="vidriera" href="producto.html?id=${i.id}" tabindex="-1" aria-hidden="true"><span><img src="${foto(i.id)}" alt=""><img class="so" src="${foto(i.id).replace('/p/', '/s/')}" alt=""></span><i></i></a>
 <div class="cosa"><a href="producto.html?id=${i.id}"><b>${N}</b></a><span>${p.color}</span><span>${i.talle === 'único' ? 'Talle único' : 'Talle ' + i.talle}</span></div>
 <div class="cant" role="group" aria-label="Cantidad de ${N}"><button data-k="${k}" data-d="-1" aria-label="${i.n > 1 ? 'Uno menos' : 'Quitar'}">${i.n > 1 ? MENOS : TACHO}</button><output>${i.n}</output><button data-k="${k}" data-d="1" aria-label="Uno más">${MAS}</button></div><strong>${pesos(p.precio * i.n)}</strong></li>`; }).join('');
   $('#cs').textContent = pesos(carrito.reduce((s, i) => s + i.n * de(i.id).precio, 0)); $('#cn').textContent = n === 1 ? '1 producto' : `${n} productos`;
   document.dispatchEvent(new Event('carrito'));
 }
 // el mono del carrito se pone la última gorra que elegiste
-function vestirMono() { const g = carrito.findLast(i => esGorra(de(i.id)))?.id; if (g && g !== puesta) { puesta = g; monoArriba.vestir(de(g)); } else monoArriba.risa(); }
+function vestirMono() { const g = carrito.findLast(i => esGorra(de(i.id)))?.id; if (g && g !== puesta) { puesta = g; carro.mono.vestir(de(g)); mini?.mono.vestir(de(g)); } }
+const cayo = () => { sonar('suma', .8); roce(.5); setTimeout(() => roce(.3), 70); };
+/* agregar: lo que elegiste vuela desde la página y cae en el carro chiquito de la barra. El panel se abre solo si lo tocás */
 export function agregar(id, talle, desde) {
-  const ya = carrito.find(i => i.id === id && i.talle === talle); ya ? ya.n++ : carrito.push({ id, talle, n: 1 }); pintar(); sonar('clic', .4); setTimeout(() => sonar('suma', .8), CALMA ? 0 : 500);
-  const d = $('.barra .cuenta'); if (CALMA || !d) return;
-  const r = desde?.getBoundingClientRect(), b = d.getBoundingClientRect(), salto = () => d.animate([{ transform: 'none' }, { transform: 'scale(1.5)', offset: .4 }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.23,1,.32,1)' });
-  if (!r) return salto();
-  const v = new Image(); v.src = foto(id); v.className = 'volando'; v.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; document.body.append(v);
-  const dx = b.left + b.width / 2 - r.left - r.width / 2, dy = b.top + b.height / 2 - r.top - r.height / 2;
-  v.animate([{ transform: 'none' }, { transform: `translate(${dx * .35}px,${dy * .35 - 90}px) scale(.55) rotate(-14deg)`, offset: .45 }, { transform: `translate(${dx}px,${dy}px) scale(.06) rotate(20deg)`, opacity: .6 }], { duration: 560, easing: 'cubic-bezier(.77,0,.175,1)' }).onfinish = () => { v.remove(); salto(); };
+  const r = desde?.getBoundingClientRect(), ya = carrito.find(i => i.id === id && i.talle === talle), nuevo = ya || { id, talle, n: 0 }; nuevo.n++; if (!ya) carrito.push(nuevo); ultimo = clave(nuevo); pintar();
+  const d = $('.barra .cuenta'), llego = () => { cayo(); if (esGorra(de(id))) vestirMono(); if (CALMA) return;
+    d?.animate([{ transform: 'none' }, { transform: 'scale(1.45)', offset: .4 }, { transform: 'none' }], { duration: 280, easing: SUAVE }); MINI.animate([{ transform: 'none' }, { transform: 'scale(1.16)', offset: .35 }, { transform: 'none' }], { duration: 340, easing: SUAVE }); };
+  if (!mini) return; if (CALMA || !r?.width) return mini.caer(-1700, llego);
+  mini.esconder(); const b = mini.boca(), v = new Image(), W = r.width, H = r.height, k = b.w / W, dx = b.x - r.left - W / 2, dy = b.y - r.top - H / 2;
+  v.src = foto(id); v.alt = ''; v.className = 'volando'; v.style.cssText = `left:${r.left}px;top:${r.top}px;width:${W}px;height:${H}px`; document.body.append(v);
+  const arco = Math.max(dy * .55 - 40, 40 - r.top - H * .2); // sube en arco sin salirse de la pantalla
+  v.animate([{ transform: 'none' }, { transform: `translate(${dx * .45}px,${arco}px) scale(${Math.max(k, .5)}) rotate(-14deg)`, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(${k}) rotate(${b.giro}deg)` }], { duration: 680, easing: 'cubic-bezier(.6,0,.3,1)', fill: 'both' }).finished.catch(() => {}).then(() => { v.remove(); mini.caer(b.cae, llego); });
 }
 $('#cl').addEventListener('click', async e => {
   const b = e.target.closest('[data-d]'); if (!b || C.dataset.saca) return; const i = carrito[+b.dataset.k], d = +b.dataset.d, c = clave(i), li = b.closest('li');
   if (d < 0 && i.n === 1) { // se va para el costado y las de abajo suben a ocupar el lugar
-    sonar('saca', .6); const antes = new Map($$('li', $('#cl')).map(l => [l.dataset.c, l.getBoundingClientRect().top]));
+    sonar('saca', .6); carro.sacar(foto(i.id)); const antes = new Map($$('li', $('#cl')).map(l => [l.dataset.c, l.getBoundingClientRect().top]));
     if (!CALMA) { C.dataset.saca = 1; await li.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(60px)', opacity: 0 }], { duration: 170, easing: SUAVE, fill: 'forwards' }).finished.catch(() => {}); delete C.dataset.saca; }
     const k = carrito.indexOf(i); if (k >= 0) carrito.splice(k, 1); pintar();
     if (!CALMA) $$('li', $('#cl')).forEach(l => { const y = antes.get(l.dataset.c) - l.getBoundingClientRect().top; if (y) l.animate([{ transform: `translateY(${y}px)` }, { transform: 'none' }], { duration: 260, easing: SUAVE }); });
     ($(`[data-k="${Math.min(k, carrito.length - 1)}"]`, $('#cl')) || $('#cv')).focus({ preventScroll: true }); return;
   }
-  i.n += d; pintar(); const l = $$('li', $('#cl')).find(x => x.dataset.c === c); $(`[data-d="${d}"]`, l).focus({ preventScroll: true });
+  if (d < 0) { sonar('saca', .4); carro.sacar(foto(i.id)); C.dataset.saca = 1; await new Promise(f => setTimeout(f, CALMA ? 0 : 200)); delete C.dataset.saca; }
+  else ultimo = c; i.n += d; pintar(); if (d > 0) carro.caer(-1500, cayo); const l = $$('li', $('#cl')).find(x => x.dataset.c === c); $(`[data-d="${d}"]`, l).focus({ preventScroll: true });
   if (!CALMA) $('output', l).animate([{ transform: `translateY(${d * 9}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 170, easing: SUAVE });
 });
-const abrirCarrito = () => { C.showModal(); if (!carrito.length) return monoCarrito.risa(); vestirMono(); if (!CALMA) $$('li', $('#cl')).slice(0, 6).forEach((l, k) => l.animate([{ transform: 'translateX(46px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: 90 + k * 50, easing: SUAVE, fill: 'backwards' })); };
-$$('[data-carrito]').forEach(b => b.onclick = abrirCarrito); $('#cx').onclick = $('#cv').onclick = () => C.close(); C.onclick = e => { if (e.target === C) C.close(); };
+// el mono chiquito de la barra: saluda al pasar el mouse y acomoda el carro cuando cerrás el panel
+if (mini) { vestirMono(); MINI.parentElement.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') mini.empujar(9); }); C.addEventListener('close', () => mini.empujar(9)); }
+$('#cm').addEventListener('click', () => { carro.empujar(); roce(.3); setTimeout(() => roce(.2), 120); });
+const abrirCarrito = () => { C.showModal(); carro.entrar(); if (!CALMA) [120, 230, 330, 420].forEach((t, k) => setTimeout(() => roce(.22 - k * .04), t)); if (!carrito.length) return; vestirMono(); if (!CALMA) $$('li', $('#cl')).slice(0, 6).forEach((l, k) => l.animate([{ transform: 'translateX(46px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: 90 + k * 50, easing: SUAVE, fill: 'backwards' })); };
+$$('[data-carrito]').forEach(b => b.onclick = () => abrirCarrito()); $('#cx').onclick = $('#cv').onclick = () => C.close(); C.onclick = e => { if (e.target === C) C.close(); };
 // ficha: la cámara se acerca a la pared. La que tocás queda al centro y las vecinas asoman a los costados
 const T = $('#tira'), CURVA = 'cubic-bezier(.77,0,.175,1)'; let act = null, origen = null, L = [], its = [], pos = 0, obj = 0, cq = 0, ta = 0, cerrando = false;
 const vuelta = (i, n) => ((i % n) + n) % n, activa = () => $('img', its[L.indexOf(act)]);
