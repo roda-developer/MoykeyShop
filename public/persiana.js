@@ -1,28 +1,36 @@
 import { ZAPAS, GORRAS, CALMA, $, $$, pesos, foto, agregar, avance, alScroll, celu, nombre } from './tienda.js';
-import { ponerMono } from './comun/mono.js';
-import { reja, roce, aerosol, sonar } from './sonido.js';
+import { ponerMono, monoSVG } from './comun/mono.js';
+import { CHOFER, CODO } from './carro.js';
+import { ROPA } from './comun/cuerpo.js';
+import { reja, roce, aerosol, sonar, motor } from './sonido.js';
 // las que se ven en la pared de la portada; el resto está en el catálogo
 const FAVORITAS = ['oliva', 'marron', 'airforce', 'naranja', 'jordan4', 'jordan1'];
 $('#pared').innerHTML = FAVORITAS.map(id => ZAPAS.find(p => p.id === id)).filter(Boolean).map((p, i) => `<li class="par-li" style="display:contents"><a class="par" href="#${p.id}" data-ver="${p.id}" aria-label="${nombre(p)}, ${p.color}, ${pesos(p.precio)}"><span class="z"><b><img src="${foto(p.id)}" data-id="${p.id}" alt="" ${i < 2 ? 'loading="lazy"' : ''}><img class="so" src="${foto(p.id).replace('/p/', '/s/')}" alt="" ${i < 2 ? 'loading="lazy"' : ''}></b></span><span class="est"></span><span class="i"><span>${p.nombre}</span><b>${pesos(p.precio)}</b></span></a></li>`).join('');
 const mural = ponerMono($('#monoMural'), { busto: true, titulo: 'El mono de Moykey pintado en la persiana' });
 const cierre = ponerMono($('#monoCierre'), { busto: true, lata: dibujoLata('var(--lata)', 9), titulo: 'El mono de Moykey con un aerosol en la mano' });
 /* las tablas suenan a chapa: por donde pasás, vibran */
-function chapa(caja, zona) {
-  const n = celu() ? 34 : 38, t = []; for (let i = 0; i < n; i++) { const e = document.createElement('i'); caja.append(e); t.push({ e, y: 0, v: 0 }); }
+function chapa(caja, zona, n = celu() ? 34 : 38) {
+  const t = []; for (let i = 0; i < n; i++) { const e = document.createElement('i'); caja.append(e); t.push({ e, y: 0, v: 0 }); }
   let corre = 0, ult = null; const paso = () => { let q = 0; for (let i = 0; i < n; i++) { const a = t[i], l = t[i - 1]?.y || 0, r = t[i + 1]?.y || 0; a.v = (a.v - a.y * .16 + (l + r - 2 * a.y) * .2) * .86; } for (const a of t) { a.y += a.v; q = Math.max(q, Math.abs(a.y), Math.abs(a.v)); a.e.style.transform = `translateY(${a.y * 5}px) scaleY(${1 + a.y * .22})`; } corre = q > .01 ? requestAnimationFrame(paso) : 0; };
   const golpe = (f, k) => { if (CALMA) return; const i = Math.round(f * (n - 1)); for (let d = -2; d <= 2; d++) if (t[i + d]) t[i + d].v += k * (1 - Math.abs(d) / 3); corre ||= requestAnimationFrame(paso); };
   zona.addEventListener('pointermove', e => { const r = zona.getBoundingClientRect(), f = (e.clientY - r.top) / r.height; if (ult !== null && Math.abs(f - ult) > .008) { golpe(f, Math.max(-.7, Math.min(.7, (f - ult) * 14))); roce(Math.min(.3, .07 + Math.abs(f - ult) * 2)); } ult = f; }, { passive: true });
   return golpe;
 }
 const P = $('#persiana'), P2 = $('#persiana2'), golpe = chapa($('#tablas'), P), golpe2 = chapa($('#tablas2'), P2);
+// el pie es la misma persiana que sigue: también vibra y suena, pero ahí no se pinta
+const pie = $('.pintadas'), tabla = innerHeight / (celu() ? 34 : 38), golpe3 = chapa($('#tablas3'), pie, Math.ceil(pie.offsetHeight / tabla) + 4);
+pie.addEventListener('click', e => { if (e.target.closest('a')) return; const r = pie.getBoundingClientRect(), f = (e.clientY - r.top) / r.height; golpe3(f, 1.7); reja(f); cierre.risa(); });
 /* entra cerrada, sube hasta la mitad y frena; el scroll termina de abrirla */
-const E = $('#inicio'), Z = $('#cierre'), H = $('#historia'), Q = $('#pantalla'), l1 = $('.l1'), l2 = $('.l2'), cam = $('#camioneta');
-let intro = CALMA || scrollY > 40 || sessionStorage.getItem('abierta') ? 1 : 0, antes = 0;
+const E = $('#inicio'), Z = $('#cierre'), H = $('#historia'), Q = $('#pantalla'), l1 = $('.l1'), l2 = $('.l2'), cam = $('#camioneta'), calle = cam.parentElement;
+let intro = CALMA || scrollY > 40 || sessionStorage.getItem('abierta') ? 1 : 0, antes = 0, bajada = 0;
 function dibujar() {
   const p = avance(E), a = Math.min(1, p / .72), y = 35 * intro + 67 * a;
   P.style.transform = `translateY(${-y}svh)`; P.style.visibility = y > 101 ? 'hidden' : ''; 
   if (Math.abs(p - antes) > .012) { golpe(.9, .5 * Math.sign(p - antes)); if (a < 1) roce(.24); antes = p; }
-  const zr = Z.getBoundingClientRect(), c = Math.max(0, Math.min(1, (innerHeight * .45 - zr.top) / (zr.height - innerHeight * .55))), d = CALMA ? 1 : Math.min(1, c / .7), cae = d < .82 ? d / .82 : 1 - Math.sin((d - .82) / .18 * Math.PI) * .012; P2.style.transform = `translateY(${-(1 - cae) * 102}svh)`; if (c > .6 && !Z.golpeo) { Z.golpeo = 1; golpe2(.97, -1.4); reja(1, 1); } if (c < .4) Z.golpeo = 0;
+  // la del cierre sale de la calle y sube hasta tapar todo. La calle sigue fija abajo; cuando la calle se suelta ya está cerrada
+  const zr = Z.getBoundingClientRect(), sv = Z.firstChild.offsetHeight, c = CALMA ? 1 : Math.max(0, Math.min(1, -zr.top / Math.max(1, (calle.parentElement.getBoundingClientRect().bottom - zr.top - sv) * .94))), cae = c < .86 ? c / .86 : 1 - Math.sin((c - .86) / .14 * Math.PI) * .012;
+  P2.style.transform = `translateY(${(1 - cae) * 101}svh)`; P2.style.visibility = c ? '' : 'hidden'; if (c > .84 && !Z.golpeo) { Z.golpeo = 1; golpe2(.06, 1.4); reja(.2, 1); } if (c < .7) Z.golpeo = 0;
+  if (Math.abs(c - bajada) > .03) { if (c < .84) roce(.2); bajada = c; }
   if (!CALMA) { const h = avance(H), W = innerWidth; l1.style.transform = `translateX(${W * .5 - h * (l1.offsetWidth + W * .1)}px)`; l2.style.transform = `translateX(${-l2.offsetWidth * .75 + h * (l2.offsetWidth * .75 + W * .12)}px)`; Q.style.transform = `perspective(1400px) rotateY(${(.5 - h) * 34}deg) rotate(${(h - .5) * 7}deg) scale(${.86 + .14 * Math.sin(h * Math.PI)})`; }
 }
 alScroll(dibujar);
@@ -82,14 +90,36 @@ lista.addEventListener('click', e => { const b = e.target.closest('[data-g]'); i
 /* video: se pide recién al llegar */
 const V = $('#peli'); new IntersectionObserver(([e]) => { if (e.isIntersecting && !CALMA) { if (!V.src) V.src = 'comun/img/moykey.mp4'; V.play().catch(() => {}); } else V.pause(); }, { rootMargin: '30% 0px' }).observe(Q);
 /* la camioneta avanza con el scroll, y si volvés para atrás retrocede */
-const calle = cam.parentElement, ruedas = $$('.rueda', cam); let vx = null, vq = 0;
-function manejar() {
-  const r = calle.getBoundingClientRect(), p = CALMA ? .3 : Math.max(0, Math.min(1, (innerHeight - r.top) / (innerHeight + r.height))), w = cam.offsetWidth, meta = -w + p * (innerWidth + w * 1.1);
-  vx = vx === null || CALMA ? meta : vx + (meta - vx) * .14; if (Math.abs(meta - vx) < .3) vx = meta;
-  cam.style.transform = `translateX(${vx}px)`; const g = vx / (w * 25 / 330); ruedas.forEach(x => x.style.transform = `rotate(${g}rad)`);
-  vq = vx !== meta ? requestAnimationFrame(manejar) : 0;
+$('#codo').innerHTML = CODO; const pies = ponerMono($('#piernas'), { lata: dibujoLata('var(--lata)', 8), marco: celu() ? '-190 30 1776 3710' : '-190 1360 1480 2380', titulo: '', piernas: ROPA.short + ROPA.izq + ROPA.der });
+const VIAJE = .74, viaje = calle.parentElement, ruedas = $$('.rueda', cam), globo = $('#globo'), chasis = $('.caja-auto', cam), frase = $('span', globo), pico = $('i', globo), chofer = ponerMono($('#chofer'), { ...CHOFER, titulo: 'El mono de Moykey manejando' }); let vx = null, vq = 0, dice = -1, ancho = 0, vel = 0, cabeceo = 0, impulso = 0, parada = null;
+// recién habla cuando la camioneta se ve completa
+const FRASES = ['¡Subite, tenemos dos locales!', 'Uno en Libertador 541', 'Y el otro en Ecuador 6072', '¡Chau, nos vemos!'];
+// el globo sigue al mono pero no se sale de la pantalla: lo que se corre es el pico
+function hablar(w, u) {
+  const boca = vx + w * .6, n = vx < 4 || u < -.02 || boca > innerWidth * .97 ? -1 : u < .22 ? 0 : u < .47 ? 1 : u < VIAJE ? 2 : 3;
+  if (n !== dice) { const antes = dice; dice = n; globo.classList.toggle('on', n >= 0);
+    if (n >= 0) { frase.textContent = FRASES[n]; ancho = globo.offsetWidth; if (!CALMA) { frase.animate([{ transform: 'scale(.86) rotate(-3deg)' }, { transform: 'scale(1.03) rotate(.6deg)', offset: .6 }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.23,1,.32,1)' }); if (antes !== n) chofer.risa(); } } }
+  if (n < 0) return; const gx = Math.max(12, Math.min(innerWidth - ancho - 12, boca - ancho * .4)), px = Math.max(26, Math.min(ancho - 26, boca - gx));
+  globo.style.transform = `translateX(${gx}px)`; pico.style.transform = `translateX(${px}px)`;
 }
-alScroll(() => { vq ||= requestAnimationFrame(manejar); });
+new IntersectionObserver(([e]) => { cam.classList.toggle('anda', e.isIntersecting); if (!e.isIntersecting) motor(null); }).observe(calle);
+// si la tocás, bocina y guiño de luces
+cam.onclick = () => { sonar('bocina', .45, 1, 500); chofer.risa(); if (!CALMA) $$('.luz,.charco,.foco', cam).forEach(l => l.animate([1, .15, 1, .15, 1].map(o => ({ opacity: o })), { duration: 460 })); };
+function manejar() {
+  // u: 0 cuando la calle ya se ve entera, 1 cuando se va por arriba. Antes de 0 entra; hasta VIAJE cruza completa, y después sale
+  const vr = viaje.getBoundingClientRect(), top = vr.top, h = calle.offsetHeight, w = cam.offsetWidth, libre = innerHeight - h, u = (libre - top) / Math.max(220, vr.height - h - (CALMA ? 0 : Math.max(0, vr.bottom - Z.getBoundingClientRect().top - Z.firstChild.offsetHeight)));
+  const borde = Math.min(40, innerWidth * .04), fin = innerWidth - w - borde, sua = t => t * t * (3 - 2 * t), entra = Math.max(0, Math.min(1, (innerHeight - 40 - top) / Math.max(120, (h - 40) * .92)));
+  const meta = CALMA ? borde : u <= 0 ? -w * 1.1 + (borde + w * 1.1) * sua(entra) : u < VIAJE ? borde + (fin - borde) * u / VIAJE : fin + (innerWidth + w * .15 - fin) * Math.min(1, (u - VIAJE) / (1 - VIAJE)) ** 1.6;
+  const era = vx; vx = vx === null || CALMA ? meta : vx + (meta - vx) * .14; if (Math.abs(meta - vx) < .3) vx = meta;
+  // frena: se prende la luz roja y se clava la trompa. Arranca: se apaga y la trompa se levanta
+  const v = era === null ? 0 : vx - era, fuerza = Math.max(-2.2, Math.min(2.2, (vel - v) * .5)); vel = v; const quieto = Math.abs(v) < .6; if (quieto !== parada) { parada = quieto; cam.classList.toggle('frena', quieto); $('.humo', cam).getAnimations({ subtree: true }).forEach(a => a.updatePlaybackRate(quieto ? 1 : 2.4)); }
+  if (!CALMA) { impulso = (impulso + (fuerza - cabeceo) * .16) * .84; cabeceo += impulso; chasis.style.rotate = `${cabeceo.toFixed(3)}deg`; } const quieta = Math.abs(cabeceo) + Math.abs(impulso) < .012;
+  cam.style.transform = `translateX(${vx}px)`; const g = vx / (w * 27 / 360); ruedas.forEach(x => x.style.transform = `rotate(${g}rad)`); hablar(w, u); motor(vx > -w * .9 && vx < innerWidth && top < innerHeight - 60 ? Math.min(1, Math.abs(v) / (w * .03)) : null);
+  vq = vx !== meta || !quieta ? requestAnimationFrame(manejar) : 0;
+}
+const arrancar = () => { vq ||= requestAnimationFrame(manejar); }; alScroll(arrancar);
+// el motor sigue regulando mientras se la ve: se reanuda al activar el sonido o al volver a la pestaña
+addEventListener('click', () => setTimeout(arrancar, 80)); document.addEventListener('visibilitychange', () => { if (!document.hidden) arrancar(); });
 /* aerosol */
 const M = $('#muro'), x = M.getContext('2d'), COL = ['#ffffff', '#35a832', '#e02b34', '#f3b622', '#05a4e8']; let col = COL[0], spray = null, hay = false, dpr = 1;
 const OSCURO = ['#c9ccd1', '#1f6f1f', '#8d141b', '#b57f08', '#0478ad'];
@@ -111,13 +141,14 @@ function soltar() { clearTimeout(ocio); if (spray || !P2.classList.contains('pin
 btnSuelta.onclick = () => P2.classList.contains('pintando') ? soltar() : agarrar();
 M.addEventListener('click', () => { if (hay && !P2.classList.contains('pintando')) agarrar(); });
 if (!matchMedia('(pointer:fine)').matches) new IntersectionObserver(([e]) => { if (!e.isIntersecting) soltar(); }, { threshold: .35 }).observe(M);
-const mover = (e, si) => { punta.style.opacity = si ? 1 : 0; punta.style.transform = `translate(${e.clientX - 30}px,${e.clientY - 6}px) rotate(${spray ? -14 : -6}deg)`; }; $('#agarrar').onclick = agarrar; if (matchMedia('(pointer:fine)').matches) agarrar();
+let py = 0; const enDatos = () => py > pie.getBoundingClientRect().top - innerHeight * .03; alScroll(() => { if (enDatos()) punta.style.opacity = 0; }); // la lata no pasa a la parte de los datos
+const mover = (e, si) => { py = e.clientY; punta.style.opacity = si && !enDatos() ? 1 : 0; punta.style.transform = `translate(${e.clientX - 30}px,${e.clientY - 6}px) rotate(${spray ? -14 : -6}deg)`; }; $('#agarrar').onclick = agarrar; if (matchMedia('(pointer:fine)').matches) agarrar();
 M.addEventListener('pointerdown', e => { if (!P2.classList.contains('pintando')) return; M.setPointerCapture(e.pointerId); const [a, b] = pos(e); spray = { a, b, q: 0 }; hay = true; clearTimeout(ocio); mover(e, true); aerosol(true); nube(a, b, 15 * dpr); });
 M.addEventListener('pointermove', e => { mover(e, P2.classList.contains('pintando') && (spray || e.pointerType === 'mouse')); if (!spray) return; for (const c of e.getCoalescedEvents?.() || [e]) { const [a, b] = pos(c), d = Math.hypot(a - spray.a, b - spray.b), n = Math.max(1, Math.ceil(d / (5 * dpr))); for (let i = 1; i <= n; i++) nube(spray.a + (a - spray.a) * i / n, spray.b + (b - spray.b) * i / n, Math.max(9, 17 - d * .03) * dpr); spray.q += d < 7 * dpr ? 1 : 0; if (spray.q > 13) { spray.q = 0; if (!CALMA) chorrea(a, b); } spray.a = a; spray.b = b; } });
 M.addEventListener('pointerleave', () => punta.style.opacity = 0); addEventListener('pointerup', e => { aerosol(false); if (spray) { spray = null; cierre.risa(); if (e.pointerType !== 'mouse') { punta.style.opacity = 0; alRato(); } } }); M.addEventListener('pointercancel', () => { spray = null; punta.style.opacity = 0; aerosol(false); alRato(); });
 $('#latas').onclick = e => { const b = e.target.closest('.lata'); if (!b) return; col = b.dataset.c; $$('.lata').forEach(l => l.setAttribute('aria-pressed', l === b)); lata(); agarrar(); sonar('bolita', .5);
   if (!CALMA) b.firstChild.animate([0, -9, 8, -8, 7, -4, 0].map((g, i) => ({ transform: `translateY(${i % 2 ? -7 : 0}px) rotate(${g}deg)` })), { duration: 420, easing: 'ease-in-out' });
-  const i = COL.indexOf(col); $('#monoCierre').style.setProperty('--lata', col); cierre.agitar(); cierre.vestir({ d: { color: col, visera: OSCURO[i], logo: { color: i ? '#fff' : '#0b0b0d', nike: 'futura' } } }); }; // el mono se pone la gorra del color de la lata
+  const i = COL.indexOf(col); $('#monoCierre').style.setProperty('--lata', col); cierre.agitar(); pies.agitar(); $('#piernas').style.setProperty('--lata', col); cierre.vestir({ d: { color: col, visera: OSCURO[i], logo: { color: i ? '#fff' : '#0b0b0d', nike: 'futura' } } }); }; // el mono se pone la gorra del color de la lata
 $('#borrar').onclick = () => { x.clearRect(0, 0, M.width, M.height); hay = false; golpe2(.4, 1.4); reja(.4, .7); };
 const enTexto = async u => { try { return 'data:image/svg+xml;base64,' + btoa(await (await fetch(u)).text()); } catch { return u; } };
 $('#guardar').onclick = async () => { const c = document.createElement('canvas'), o = c.getContext('2d'); c.width = M.width; c.height = Math.min(M.height, Math.floor(($('#monoCierre svg').getBoundingClientRect().bottom - M.getBoundingClientRect().top) * dpr) - 2); // hasta donde llega el mono

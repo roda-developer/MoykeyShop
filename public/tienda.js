@@ -32,7 +32,7 @@ function pintar() {
   try { localStorage.setItem('carrito', JSON.stringify(carrito)); } catch {}
   const n = carrito.reduce((s, i) => s + i.n, 0);
   $$('.cuenta').forEach(c => c.textContent = n); $('[data-carrito]')?.setAttribute('aria-label', `Abrir el carrito, ${n === 1 ? '1 producto' : n + ' productos'}`); C.classList.toggle('sin', !carrito.length); carro.pintar(enCarro()); mini?.pintar(enCarro());
-  $('#cl').innerHTML = carrito.map((i, k) => { const p = de(i.id), N = nombre(p); return `<li data-c="${clave(i)}" class="${esGorra(p) ? 'g' : ''}" style="--c:${fondoDe(p)}"><a class="vidriera" href="producto.html?id=${i.id}" tabindex="-1" aria-hidden="true"><span><img src="${foto(i.id)}" alt=""><img class="so" src="${foto(i.id).replace('/p/', '/s/')}" alt=""></span><i></i></a>
+  $('#cl').innerHTML = carrito.map((i, k) => { const p = de(i.id), N = nombre(p); return `<li data-c="${clave(i)}" class="${esGorra(p) ? 'g' : ''}"><a class="vidriera" href="producto.html?id=${i.id}" tabindex="-1" aria-hidden="true"><span><img src="${foto(i.id)}" alt=""></span></a>
 <div class="cosa"><a href="producto.html?id=${i.id}"><b>${N}</b></a><span>${p.color}</span><span>${i.talle === 'único' ? 'Talle único' : 'Talle ' + i.talle}</span></div>
 <div class="cant" role="group" aria-label="Cantidad de ${N}"><button data-k="${k}" data-d="-1" aria-label="${i.n > 1 ? 'Uno menos' : 'Quitar'}">${i.n > 1 ? MENOS : TACHO}</button><output>${i.n}</output><button data-k="${k}" data-d="1" aria-label="Uno más">${MAS}</button></div><strong>${pesos(p.precio * i.n)}</strong></li>`; }).join('');
   $('#cs').textContent = pesos(carrito.reduce((s, i) => s + i.n * de(i.id).precio, 0)); $('#cn').textContent = n === 1 ? '1 producto' : `${n} productos`;

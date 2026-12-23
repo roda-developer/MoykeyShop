@@ -23,9 +23,10 @@ const RECETAS = {
   suma: () => pista(.34, d => { ruido(d, 0, .02, .1, 2.4); timbre(d, 0, [[132, .9, .045], [205, .45, .035]]); ruido(d, .085, .012, .14, 1.1); timbre(d, .085, [[168, .4, .03]]); }),
   // la bolita adentro de la lata cuando la agitás
   bolita: () => pista(.46, d => { for (let i = 0, t = 0; i < 6; i++, t += azar(.055, .08)) { ruido(d, t, .003, .7, .7); timbre(d, t, [[azar(1900, 2300), .5, .014], [azar(3400, 3900), .35, .01], [azar(880, 960), .3, .02]]); } }),
+  bocina: () => pista(.44, d => { for (const [t0, t1] of [[0, .11], [.17, .42]]) for (let i = Math.floor(t0 * HZ); i < t1 * HZ; i++) { const t = i / HZ, e = Math.min(1, (t - t0) / .008, (t1 - t) / .03); let y = 0; for (const f of [415, 523]) for (let k = 1; k < 8; k++) y += Math.sin(6.2832 * f * k * t) / (k * .8 + .6); d[i] += Math.tanh(y * .6) * e; } }),
   saca: () => pista(.2, d => { ruido(d, 0, .035, .22, 1); timbre(d, 0, [[190, .3, .03]]); }),
 };
-const VARIAS = { reja: 3, tabla: 4, clic: 2, suma: 1, saca: 1, bolita: 2 };
+const VARIAS = { reja: 3, tabla: 4, clic: 2, suma: 1, saca: 1, bolita: 2, bocina: 1 };
 const una = n => { const l = listos[n] ||= []; if (l.length < VARIAS[n]) l.push(RECETAS[n]()); return l[Math.floor(Math.random() * l.length)]; };
 // se preparan de a uno cuando la página está quieta, así el primer golpe no la traba
 const cola = Object.entries(VARIAS).flatMap(([n, c]) => Array(c).fill(n)), rato = window.requestIdleCallback || (f => setTimeout(f, 120));
@@ -49,8 +50,24 @@ export function aerosol(si) {
   if (mudo || !ctx || gas) return; listos.gas ||= pista(1, d => { let y = 0; for (let i = 0; i < d.length; i++) { const r = Math.random() * 2 - 1; d[i] = r - y; y = r; } });
   const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = listos.gas; s.loop = true; g.gain.value = 0; g.gain.setTargetAtTime(.07, ctx.currentTime, .02); s.connect(g).connect(sale); s.start(); gas = { s, g };
 }
+// el motor de la camioneta. v: 0 regulando, 1 a fondo, null apagado. Queda como lo dejaron hasta el próximo aviso
+let mot = null;
+export function motor(v) {
+  if (v === null || mudo || !ctx || ctx.state !== 'running' || document.hidden) { if (mot) { const m = mot; mot = null; m.g.gain.setTargetAtTime(0, ctx.currentTime, .16); m.n.forEach(o => o.stop(ctx.currentTime + 1.2)); } return; }
+  const t = ctx.currentTime;
+  if (!mot) {
+    listos.ripio ||= pista(1.5, d => { let y = 0; for (let i = 0; i < d.length; i++) d[i] = y += (Math.random() * 2 - 1 - y) * .09; });
+    const osc = (type, vol, a) => { const o = ctx.createOscillator(), k = ctx.createGain(); o.type = type; k.gain.value = vol; o.connect(k).connect(a); o.start(); return o; };
+    const g = ctx.createGain(), f = ctx.createBiquadFilter(), pulso = ctx.createGain(); g.gain.value = 0; f.type = 'lowpass'; f.Q.value = 2.5; f.frequency.value = 260; pulso.gain.value = .7; pulso.connect(f).connect(g).connect(sale);
+    const a = osc('sawtooth', .55, pulso), b = osc('square', .3, pulso), c = osc('sine', .3, pulso.gain), r = ctx.createBufferSource(), kr = ctx.createGain(); // c: las explosiones, que hacen temblar el volumen
+    r.buffer = listos.ripio; r.loop = true; kr.gain.value = .5; r.connect(kr).connect(pulso); r.start(); mot = { g, f, a, b, c, n: [a, b, c, r] };
+  }
+  const h = 46 + v * 58, ir = (p, x, s) => p.setTargetAtTime(x, t, s);
+  ir(mot.a.frequency, h * 2, .13); ir(mot.b.frequency, h, .13); ir(mot.c.frequency, h / 4, .13); ir(mot.f.frequency, 330 + v * 700, .1); ir(mot.g.gain, .08 + v * .12, .12);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) motor(null); });
 export const enSilencio = () => mudo;
-export function silenciar(si) { mudo = si; try { localStorage.setItem('mudo', si ? '1' : '0'); } catch {} if (si) { aerosol(false); ctx?.suspend(); } else { despertar(); sonar('clic', .5); } }
+export function silenciar(si) { mudo = si; try { localStorage.setItem('mudo', si ? '1' : '0'); } catch {} if (si) { aerosol(false); motor(null); ctx?.suspend(); } else { despertar(); sonar('clic', .5); } }
 // clic en botones y enlaces. Con mouse suena al apretar, así se alcanza a oír antes de cambiar de página; con el dedo, al soltar
 const TOCABLE = 'button,a[href],summary,.talles label,.op', suena = e => { const b = e.target.closest?.(TOCABLE); if (b && !b.disabled && !b.closest('[data-sin-clic]')) sonar('clic', .5, 1, 60); }; let conMouse = false;
 document.addEventListener('pointerdown', e => { conMouse = e.pointerType === 'mouse'; if (conMouse && !e.button) suena(e); });

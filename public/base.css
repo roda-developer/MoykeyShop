@@ -74,9 +74,8 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}
 .carrito header .redondo{position:absolute;z-index:3;right:14px;top:14px}
 .carrito ul{flex:1;overflow:hidden auto;overscroll-behavior:contain;padding:6px 22px 18px;scrollbar-width:thin}
 .carrito li{display:grid;grid-template-columns:148px 1fr auto;grid-template-rows:1fr auto;gap:10px 16px;padding:16px 0}
-.vidriera{grid-row:1/3;position:relative;display:flex;align-items:flex-end;justify-content:center;height:128px;padding-bottom:20px;border-radius:6px;overflow:hidden;background:color-mix(in srgb,var(--c) 42%,#fff)}
-.vidriera span{position:relative;z-index:1;display:block;width:86%;margin-bottom:-1px}.g .vidriera span{width:58%}.vidriera img{position:relative;z-index:1;display:block;width:100%}.vidriera .so{position:absolute;z-index:0;width:124%;max-width:none;left:-6%;bottom:-12%;opacity:.26}
-.vidriera i{position:absolute;left:0;right:0;bottom:12px;height:8px;background:linear-gradient(#fff,#c3ccd2 45%,#96a1a9);box-shadow:0 9px 10px -4px #0000003d}
+.vidriera{grid-row:1/3;position:relative;display:flex;align-items:flex-end;justify-content:center;height:128px;padding-bottom:8px}
+.vidriera span{position:relative;display:block;width:100%}.g .vidriera span{width:76%}.vidriera img{display:block;width:100%;filter:drop-shadow(0 0 1px #0006) drop-shadow(0 5px 5px #0000002e)}
 .cosa{grid-column:2/4;line-height:1.35}.cosa a{text-decoration:none}.cosa b{display:block;font-size:1.12rem;font-weight:750;line-height:1.2;margin-bottom:3px}.cosa span{display:block}
 .cant{display:flex;align-items:center;align-self:end;width:max-content;border-radius:6px;background:#eceef0}.cant button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:6px;background:none;transition:transform .15s var(--sale),background-color .15s ease}.cant button:active{transform:scale(.88)}.cant output{min-width:22px;text-align:center;font-weight:750;font-variant-numeric:tabular-nums}
 .carrito li strong{align-self:end;line-height:44px;font-size:1.12rem;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
