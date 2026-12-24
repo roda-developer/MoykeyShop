@@ -1,6 +1,5 @@
 // De zapatillas a gorras: la pared se desarma en paneles, cada uno con su zapa, y se caen. Atrás ya están las gorras
-import { $, $$, alScroll } from './tienda.js';
-import { sonar } from './sonido.js';
+import { $, $$, alScroll, geo, mueve } from './tienda.js';
 const tope = x => Math.max(0, Math.min(1, x));
 export function desarmar(E, tramo, alCaer) {
   const escena = $('.escena', E), local = $('.local', E), titulo = [$('.lema', local), $('.favs', local)], boton = $('.todas', local), franja = document.createElement('i'); franja.className = 'losa'; local.append(franja);
@@ -18,14 +17,14 @@ export function desarmar(E, tramo, alCaer) {
     ancho = innerWidth;
   }
   function mover() {
-    const D = tramo(), crudo = (-E.getBoundingClientRect().top - (E.offsetHeight - escena.offsetHeight - D)) / D, q = tope(crudo), cerca = crudo > -.45 && crudo < 1.3;
+    const D = tramo(), crudo = (scrollY - geo(E).y - (geo(E).h - geo(escena).h - D)) / D, q = tope(crudo), cerca = crudo > -.45 && crudo < 1.3;
     if (cerca !== lista) { lista = cerca; E.classList.toggle('cerca', cerca); if (cerca) medir(); } // los paneles se preparan un rato antes, así el primer movimiento no se traba
     if (!q && !antes || q === 1 && antes === 1) return; if (!piezas.length || ancho !== innerWidth) medir();
     E.classList.toggle('rota', q > 0); escena.style.visibility = q >= 1 ? 'hidden' : '';
-    if (q < 1 || antes < 1) { const grieta = 1 - .022 * tope(q / .07), alto = escena.offsetHeight;
+    if (q < 1 || antes < 1) { const grieta = 1 - .022 * tope(q / .07), alto = geo(escena).h;
     for (const p of piezas) {
       const k = tope((q - p.sale) / .46), a = tope(k / .34), f = tope((k - .24) / .76), t = q ? `translate(${(p.lado * (p.w * (1 - grieta) / 2 - f * 60)).toFixed(1)}px,${(p.h * (1 - grieta) / 2 + f * f * alto * 1.55).toFixed(1)}px) perspective(1500px) rotateX(${(-42 * f).toFixed(2)}deg) rotate(${(p.lado * (a * a * (3 - 2 * a) * 8 + f * 24)).toFixed(2)}deg) scale(${grieta.toFixed(4)})` : '';
-      p.van.forEach(e => { e.style.transform = t; }); if (k > .02 && !p.suelta) { p.suelta = 1; if (q > antes) { sonar('tabla', .8, .7, 60); if (p === piezas[0]) alCaer(); } } else if (!k) p.suelta = 0;
+      p.van.forEach(e => mueve(e, t)); if (k > .02 && !p.suelta) { p.suelta = 1; if (q > antes && p === piezas[0]) alCaer(); } else if (!k) p.suelta = 0;
     } }
     antes = q;
   }

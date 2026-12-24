@@ -31,12 +31,20 @@ const una = n => { const l = listos[n] ||= []; if (l.length < VARIAS[n]) l.push(
 // se preparan de a uno cuando la página está quieta, así el primer golpe no la traba
 const cola = Object.entries(VARIAS).flatMap(([n, c]) => Array(c).fill(n)), rato = window.requestIdleCallback || (f => setTimeout(f, 120));
 const preparar = () => { const n = cola.shift(); if (!n) return; if ((listos[n] ||= []).length < VARIAS[n]) listos[n].push(RECETAS[n]()); rato(preparar); }; rato(preparar);
+// iPhone y iPad callan los sonidos de una página cuando el teléfono está en silencio, salvo que sea audio de reproducción, como un video.
+// Los iOS nuevos dejan pedirlo; en los viejos se logra con un audio mudo que queda sonando de fondo
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1; let fondo = null;
+function mudoWav() { const n = 4000, b = new DataView(new ArrayBuffer(44 + n)), t = (o, s) => [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0))); t(0, 'RIFF'); b.setUint32(4, 36 + n, true); t(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); t(36, 'data'); b.setUint32(40, n, true); for (let i = 0; i < n; i++) b.setUint8(44 + i, 128); return URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); }
+function aunEnSilencio() {
+  try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; } } catch {}
+  if (!IOS) return; if (!fondo) { fondo = new Audio(mudoWav()); fondo.loop = true; fondo.setAttribute('playsinline', ''); fondo.setAttribute('x-webkit-airplay', 'deny'); } if (fondo.paused) fondo.play().catch(() => {});
+}
 function despertar() {
-  if (mudo) return;
+  if (mudo) return; aunEnSilencio();
   if (!ctx) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ctx = new A({ latencyHint: 'interactive' }); const c = ctx.createDynamicsCompressor(); sale = ctx.createGain(); sale.gain.value = .8; sale.connect(c).connect(ctx.destination); }
   if (ctx.state !== 'running') ctx.resume().catch(() => {});
 }
-for (const t of ['pointerdown', 'pointerup', 'keydown', 'click']) addEventListener(t, despertar, { capture: true, passive: true });
+for (const t of ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click']) addEventListener(t, despertar, { capture: true, passive: true });
 const ultimo = {};
 export function sonar(n, vol = 1, tono = 1, cada = 0) {
   if (mudo || !ctx || document.hidden) return; const t = performance.now(); if (t - (ultimo[n] ?? -1e9) < cada) return; ultimo[n] = t;
@@ -65,9 +73,9 @@ export function motor(v) {
   const h = 46 + v * 58, ir = (p, x, s) => p.setTargetAtTime(x, t, s);
   ir(mot.a.frequency, h * 2, .13); ir(mot.b.frequency, h, .13); ir(mot.c.frequency, h / 4, .13); ir(mot.f.frequency, 330 + v * 700, .1); ir(mot.g.gain, .08 + v * .12, .12);
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) motor(null); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { motor(null); fondo?.pause(); } });
 export const enSilencio = () => mudo;
-export function silenciar(si) { mudo = si; try { localStorage.setItem('mudo', si ? '1' : '0'); } catch {} if (si) { aerosol(false); motor(null); ctx?.suspend(); } else { despertar(); sonar('clic', .5); } }
+export function silenciar(si) { mudo = si; try { localStorage.setItem('mudo', si ? '1' : '0'); } catch {} if (si) { aerosol(false); motor(null); ctx?.suspend(); fondo?.pause(); try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch {} } else { despertar(); sonar('clic', .5); } }
 // clic en botones y enlaces. Con mouse suena al apretar, así se alcanza a oír antes de cambiar de página; con el dedo, al soltar
 const TOCABLE = 'button,a[href],summary,.talles label,.op', suena = e => { const b = e.target.closest?.(TOCABLE); if (b && !b.disabled && !b.closest('[data-sin-clic]')) sonar('clic', .5, 1, 60); }; let conMouse = false;
 document.addEventListener('pointerdown', e => { conMouse = e.pointerType === 'mouse'; if (conMouse && !e.button) suena(e); });

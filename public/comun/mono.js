@@ -78,18 +78,22 @@ const CALMA = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const vivos = new Set(); let mx = innerWidth / 2, my = innerHeight / 2, corre = 0;
 addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; prender(); }, { passive: true });
 addEventListener('pointerdown', e => { mx = e.clientX; my = e.clientY; prender(); }, { passive: true });
+// mientras la página se desliza los monos no se redibujan, que es lo más pesado; apenas frena, giran a mirar
+let desliza = -1e9; addEventListener('scroll', () => { desliza = performance.now(); }, { passive: true });
 function prender() { if (!corre && !CALMA) corre = requestAnimationFrame(cuadro); }
 function cuadro() { // un solo bucle para todos; se apaga cuando nadie se mueve
   let sigue = false;
-  for (const m of vivos) if (m.visible) sigue = m.paso() || sigue;
+  if (performance.now() - desliza < 110) { corre = requestAnimationFrame(cuadro); return; }
+  const L = [...vivos].filter(m => m.visible && !m.oculto); L.forEach(m => m.leer()); for (const m of L) sigue = m.paso() || sigue; // primero mide todos y después los mueve
   corre = sigue ? requestAnimationFrame(cuadro) : 0;
 }
 export function ponerMono(caja, op = {}) {
   caja.innerHTML = monoSVG(op);
   const q = s => [...caja.querySelectorAll(s)], fr = op.vuelta ? '.m-frente ' : '', [cab] = q(fr + '.m-cabeza'), [cab2] = q('.m-cab2'), pup = q('.m-pupila'), par = q('.m-parpado'), gorras = q('.m-gorra'), [gorra] = q(fr + '.m-gorra'), [hoc] = q('.m-hocico');
   const m = { visible: false, x: 0, y: 0, vx: 0, vy: 0, ojos: 0, giro: 0, mirar: null,
+    leer() { m.r = caja.getBoundingClientRect(); },
     paso() {
-      const r = caja.getBoundingClientRect(), [tx, ty] = m.mirar ? m.mirar() : m.fijo ? m.fijo() : [mx, my]; // fijo: mira un punto quieto; a diferencia de mirar, deja descansar el bucle
+      const r = m.r || caja.getBoundingClientRect(), [tx, ty] = m.mirar ? m.mirar() : m.fijo ? m.fijo() : [mx, my]; // fijo: mira un punto quieto; a diferencia de mirar, deja descansar el bucle
       const gx = Math.max(-1, Math.min(1, (tx - r.left - r.width * .55) / (innerWidth * .4))), gy = Math.max(-1, Math.min(1, (ty - r.top - r.height * (op.busto ? .32 : .18)) / (innerHeight * .45)));
       m.vx = (m.vx + (gx - m.x) * .06) * .78; m.vy = (m.vy + (gy - m.y) * .06) * .78; m.x += m.vx; m.y += m.vy;
       cab.style.transform = `translate(${m.x * 22}px,${m.y * 16}px) rotate(${m.x * 4.5 + m.y * 1.5}deg)`;
@@ -117,6 +121,6 @@ export function ponerMono(caja, op = {}) {
     risa() { if (!CALMA) { m.sorpresa(); hoc.animate([0, -12, 6, -10, 5, -6, 0].map(y => ({ transform: hoc.style.transform + ` translateY(${y}px)` })), { duration: 520 }); } },
   };
   new IntersectionObserver(([e]) => { m.visible = e.isIntersecting; if (m.visible) prender(); }).observe(caja);
-  setInterval(() => { if (m.visible && !document.hidden) m.parpadear(); }, 3400 + serie * 700);
+  setInterval(() => { if (m.visible && !m.oculto && !document.hidden) m.parpadear(); }, 3400 + serie * 700);
   vivos.add(m); m.paso(); prender(); return m;
 }

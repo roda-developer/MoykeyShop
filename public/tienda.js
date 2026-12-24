@@ -20,6 +20,22 @@ document.body.insertAdjacentHTML('beforeend', `<dialog class="ficha" id="ficha" 
 $('[data-carrito]')?.insertAdjacentHTML('beforebegin', '<button class="voz" id="voz" data-sin-clic><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L12.5 19V5L7.6 9.5z" fill="currentColor"/><path class="on" d="M16 9.2a4 4 0 0 1 0 5.6M18.7 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="off" d="m16.4 9.4 5.2 5.2m0-5.2-5.2 5.2"/></svg></button>');
 const voz = $('#voz'), verVoz = () => { voz.setAttribute('aria-label', enSilencio() ? 'Activar el sonido' : 'Silenciar'); voz.title = voz.getAttribute('aria-label'); voz.classList.toggle('mudo', enSilencio()); };
 if (voz) { verVoz(); voz.onclick = () => { silenciar(!enSilencio()); verVoz(); }; }
+// en el celu: menú a la izquierda, logo en el medio y carrito a la derecha. El menú baja como la persiana del local
+const barra = $('.barra'); if (barra) {
+  const casa = $('#donde') ? '' : 'index.html';
+  barra.insertAdjacentHTML('afterbegin', '<button type="button" class="abre" id="abre" aria-expanded="false" aria-controls="menu" aria-label="Abrir el menú"><i></i><i></i></button>');
+  barra.insertAdjacentHTML('afterend', `<div class="menu" id="menu" inert><div class="velo"></div><nav class="cortina" aria-label="Menú"><a class="t" href="catalogo.html" data-ir="zapatillas">Zapatillas</a><a class="t" href="catalogo.html?ver=gorras" data-ir="gorras">Gorras</a><a class="t" href="${casa}#donde" data-ir="locales">Locales</a><p><a href="https://www.instagram.com/moykey_shop/" target="_blank" rel="noopener">Instagram</a><a href="https://wa.me/c/5491122867880" target="_blank" rel="noopener">WhatsApp</a><button type="button" class="voz" id="mvoz" data-sin-clic>${voz.innerHTML}</button></p></nav></div>`);
+  const M = $('#menu'), A = $('#abre'), mv = $('#mvoz'), dice = () => { mv.classList.toggle('mudo', enSilencio()); mv.setAttribute('aria-label', voz.getAttribute('aria-label')); };
+  // en qué apartado está: el que marca la barra o, en el inicio, si está parado en los locales
+  const donde = () => { const L = $('#donde')?.getBoundingClientRect(), m = innerHeight / 2, n = $('.barra [data-cat][aria-current]')?.dataset.cat || (L && L.top < m && L.bottom > m ? 'locales' : ''); $$('[data-ir]', M).forEach(x => x.dataset.ir === n ? x.setAttribute('aria-current', n === 'locales' ? 'location' : 'page') : x.removeAttribute('aria-current')); };
+  const menu = v => { if (v === !M.inert) return; M.inert = !v; M.classList.toggle('si', v); A.classList.toggle('si', v); A.setAttribute('aria-expanded', v); A.setAttribute('aria-label', v ? 'Cerrar el menú' : 'Abrir el menú'); document.documentElement.classList.toggle('con-menu', v); };
+  A.onclick = () => { dice(); donde(); menu(M.inert); }; $('.velo', M).onclick = () => menu(false);
+  mv.onclick = () => { voz.click(); dice(); };
+  // en el catálogo las dos listas se cambian sin recargar: se usa el mismo link de la barra
+  M.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; menu(false); const n = a.dataset.ir, igual = n && $(`.cat .barra [data-cat=${n}]`); if (igual) { e.preventDefault(); igual.click(); } });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !M.inert) { e.stopPropagation(); menu(false); A.focus(); } }, true);
+  matchMedia('(max-width:760px)').addEventListener('change', () => menu(false)); addEventListener('pagehide', () => menu(false)); barra.addEventListener('click', e => { if (!e.target.closest('#abre,#voz')) menu(false); });
+}
 const F = $('#ficha'), C = $('#carrito'), carro = ponerCarro($('#cm')), MINI = $('.barra .mini'), mini = MINI && ponerCarro(MINI);
 // carrito, compartido con la tienda de Facu
 export const enCarrito = () => carrito;
@@ -142,12 +158,21 @@ let ag = null; T.onpointerdown = e => { if (e.button || cerrando) return; ag = {
 T.onpointermove = e => { if (!ag) return; const dt = e.timeStamp - ag.t || 16; ag.v = .6 * (e.clientX - ag.u) / dt + .4 * ag.v; ag.u = e.clientX; ag.t = e.timeStamp; ag.m = Math.max(ag.m, Math.abs(e.clientX - ag.x)); if (ag.m > 7) llevar(ag.o - (e.clientX - ag.x) / its[0].offsetWidth); };
 T.onpointerup = e => { if (!ag) return; const k = ag; ag = null; if (k.m <= 7) { const r = activa().getBoundingClientRect(); if (e.clientX < r.left) paso(-1); else if (e.clientX > r.right) paso(1); else if (e.clientY < r.top) cerrar(); return; } const f = e.clientX - k.x + (e.timeStamp - k.t > 80 ? 0 : k.v * 180); obj = k.o; paso(Math.abs(f) > 60 ? -Math.sign(f) : 0); };
 T.onpointercancel = () => { if (ag) { obj = ag.o; ag = null; paso(0); } }; addEventListener('resize', () => { if (!F.open) return; medir(); ubicar(); });
-document.addEventListener('click', e => { if (F.open && e.target.closest('.barra a,.tiempo a')) cerrar(); });
+document.addEventListener('click', e => { if (F.open && e.target.closest('.barra a,.tiempo a,.menu a')) cerrar(); });
 document.addEventListener('click', e => { const a = e.target.closest('[data-ver]'); if (a) { e.preventDefault(); abrirFicha(a.dataset.ver, $('img', a)); } });
 pintar();
 // el foco se marca recién cuando usás Tab, y se apaga al volver al mouse o al dedo
 const conTab = v => document.documentElement.classList.toggle('con-tab', v); addEventListener('keydown', e => { if (e.key === 'Tab') conTab(true); }, true); addEventListener('pointerdown', () => conTab(false), true);
+// medidas de las secciones en la página: se toman una vez y se guardan hasta que algo cambie de tamaño, así el scroll no obliga a recalcular nada
+let medidas = new Map(); export const geo = e => { let g = medidas.get(e); if (!g) { const r = e.getBoundingClientRect(); medidas.set(e, g = { y: r.top + scrollY, w: e.offsetWidth, h: e.offsetHeight }); } return g; };
 // progreso de una sección fija, de 0 a 1
-export const avance = s => { const r = s.getBoundingClientRect(); return Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - innerHeight))); };
-export function alScroll(f) { let q = 0; const c = () => { q = 0; f(); }; const p = () => { q ||= requestAnimationFrame(c); }; addEventListener('scroll', p, { passive: true }); addEventListener('resize', p); f(); }
+export const avance = s => { const g = geo(s); return Math.max(0, Math.min(1, (scrollY - g.y) / Math.max(1, g.h - innerHeight))); };
+// todo lo que depende del scroll va en un solo cuadro
+const alMover = new Set(); let cuadroQ = 0; const pedir = () => { cuadroQ ||= requestAnimationFrame(() => { cuadroQ = 0; alMover.forEach(f => f()); }); }, remedir = () => { medidas.clear(); pedir(); };
+addEventListener('scroll', pedir, { passive: true }); addEventListener('resize', remedir); addEventListener('load', remedir); document.fonts?.ready.then(remedir); new ResizeObserver(remedir).observe(document.body);
+export function alScroll(f) { alMover.add(f); f(); }
+// solo escribe si cambió
+export const mueve = (e, t) => { if (e.$t !== t) e.style.transform = e.$t = t; };
+// la página que vas a abrir se empieza a traer apenas apoyás el dedo o el mouse
+if (HTMLScriptElement.supports?.('speculationrules')) { const r = document.createElement('script'); r.type = 'speculationrules'; r.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { selector_matches: '[data-ver]' } }] }, eagerness: 'moderate' }] }); document.head.append(r); }
 
