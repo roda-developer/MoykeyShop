@@ -169,3 +169,5 @@
 .calle{box-shadow:0 var(--asoma) 0 #38393c}
 /* el título en un solo renglón, achicado lo justo para que entre al lado del botón */
 @media(min-width:761px) and (min-height:501px) and (orientation:landscape){.lema{white-space:nowrap;font-size:min(clamp(3rem,5.6vw,6.6rem),(86.4vw - 280px)/11.5)}}
+/* el juego, escondido entre las pintadas */
+.graf.penal{--p:#f3b622;margin-top:.5em;font-size:clamp(1.8rem,3.4vw,3.4rem);transform:rotate(-2.5deg);transform-origin:0 50%}.penal svg{stroke-width:7}@media(hover:hover) and (pointer:fine){.penal:hover{transform:rotate(-2.5deg) translateX(14px)}}
