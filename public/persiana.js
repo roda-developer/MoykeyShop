@@ -1,5 +1,6 @@
 import { ZAPAS, GORRAS, CALMA, $, $$, pesos, foto, agregar, avance, alScroll, celu, nombre } from './tienda.js';
 import { ponerMono, monoSVG } from './comun/mono.js';
+import { desarmar } from './desarme.js';
 import { chapa } from './chapa.js';
 import { dondeEstaba } from './volver.js';
 import { CHOFER, CODO } from './carro.js';
@@ -16,10 +17,11 @@ const pie = $('.pintadas'), tabla = innerHeight / (celu() ? 34 : 38), golpe3 = c
 pie.addEventListener('click', e => { if (e.target.closest('a')) return; const r = pie.getBoundingClientRect(), f = (e.clientY - r.top) / r.height; golpe3(f, 1.7); reja(f); cierre.risa(); });
 /* entra cerrada, sube hasta la mitad y frena; el scroll termina de abrirla */
 const E = $('#inicio'), Z = $('#cierre'), H = $('#historia'), Q = $('#pantalla'), l1 = $('.l1'), l2 = $('.l2'), cam = $('#camioneta'), calle = cam.parentElement;
+const tramo = () => $('#gorras').offsetTop; // lo que dura el desarme de la pared, en px
 dondeEstaba();
-let intro = CALMA || scrollY > 40 || sessionStorage.getItem('abierta') ? 1 : 0, antes = 0, bajada = 0;
+let intro = CALMA || scrollY > 40 ? 1 : 0, antes = 0, bajada = 0;
 function dibujar() {
-  const p = avance(E), a = Math.min(1, p / .72), y = 35 * intro + 67 * a;
+  const p = Math.max(0, Math.min(1, -E.getBoundingClientRect().top / (E.offsetHeight - E.lastElementChild.offsetHeight - tramo()))), a = Math.min(1, p / .72), y = 35 * intro + 67 * a;
   P.style.transform = `translateY(${-y}svh)`; P.style.visibility = y > 101 ? 'hidden' : ''; 
   if (Math.abs(p - antes) > .012) { golpe(.9, .5 * Math.sign(p - antes)); if (a < 1) roce(.24); antes = p; }
   // la del cierre sale de la calle y sube hasta tapar todo. La calle sigue fija abajo; cuando la calle se suelta ya está cerrada
@@ -29,8 +31,16 @@ function dibujar() {
   if (!CALMA) { const h = avance(H), W = innerWidth; l1.style.transform = `translateX(${W * .5 - h * (l1.offsetWidth + W * .1)}px)`; l2.style.transform = `translateX(${-l2.offsetWidth * .75 + h * (l2.offsetWidth * .75 + W * .12)}px)`; Q.style.transform = `perspective(1400px) rotateY(${(.5 - h) * 34}deg) rotate(${(h - .5) * 7}deg) scale(${.86 + .14 * Math.sin(h * Math.PI)})`; }
 }
 alScroll(dibujar);
-if (!intro) { // única animación que corre sola, una vez por visita
-  const t0 = performance.now() + 550, D = 1150; const q = t => { const x = Math.max(0, Math.min(1, (t - t0) / D)); intro = x < .22 ? .05 * Math.sin(x / .22 * Math.PI / 2) : .05 + .95 * (1 - (1 - (x - .22) / .78) ** 4); if (x > .2 && !q.g) { q.g = 1; golpe(.95, 1.5); mural.sorpresa(); } dibujar(); if (x < 1) requestAnimationFrame(q); else { golpe(.9, -.9); try { sessionStorage.setItem('abierta', 1); } catch {} } }; requestAnimationFrame(q);
+if (!intro) { // cada vez que entrás: está cerrada, dan dos tirones para destrabarla y sube de golpe hasta donde queda siempre
+  let t0 = 0; const D = 1750, hecho = new Set(), una = (k, x, f) => { if (x >= k && !hecho.has(k)) { hecho.add(k); f(); } };
+  const tiron = (x, a, b, alto) => x > a && x < b ? alto * Math.sin((x - a) / (b - a) * Math.PI) : 0;
+  const q = t => {
+    t0 ||= t + 480; const x = Math.max(0, Math.min(1, (t - t0) / D)), u = Math.max(0, (x - .4) / .6), v = u - 1; // sube, se pasa apenas y asienta
+    intro = tiron(x, .001, .13, .07) + tiron(x, .19, .34, .13) + (u ? 1 + 2.1 * v ** 3 + 1.1 * v ** 2 : 0);
+    una(.13, x, () => { golpe(.95, 1.2); reja(.95, .6); }); una(.34, x, () => { golpe(.95, 1.7); reja(.95, .8); }); una(.42, x, () => mural.sorpresa()); una(.8, x, () => golpe(.9, -.9));
+    dibujar(); if (x < 1) requestAnimationFrame(q); else { intro = 1; dibujar(); }
+  };
+  requestAnimationFrame(q);
 }
 /* un toque en la reja: se hunde donde le pegaste y suena. Con el dedo espera a que sea un toque, así no golpea al deslizar la página */
 const pegar = e => { if (e.target.closest('a,button')) return; const r = P.getBoundingClientRect(), f = (e.clientY - r.top) / r.height; golpe(f, 1.7); reja(f); if (e.target.closest('#monoMural')) mural.risa(); else mural.sorpresa(); };
@@ -57,7 +67,7 @@ const puntas = () => { $('#pa').disabled = lista.scrollLeft < 4; $('#ps').disabl
 const pagina = d => irA(lista.scrollLeft + d * (Math.round(lista.clientWidth / largo()) - 1) * largo()); $('#pa').onclick = () => pagina(-1); $('#ps').onclick = () => pagina(1);
 lista.addEventListener('scroll', puntas, { passive: true }); lista.addEventListener('scrollend', () => { if (ENTERAS.matches && !m) irA(lista.scrollLeft); }); addEventListener('resize', () => { if (ENTERAS.matches) irA(lista.scrollLeft, false); puntas(); });
 centrar(); puntas(); lista.addEventListener('click', () => { if (!lista.dataset.no) requestAnimationFrame(() => centrar(true)); });
-const S = $('#gorras');
+if (!CALMA) desarmar(E, tramo, () => mono.sorpresa());
 /* se da vuelta arrastrándolo de costado */
 const cara = $('.m-frente', caja), espalda = $('.m-espalda', caja); let ang = 0, rumbo = 0, va = 0, gq = 0, dg = null, movido = false;
 function girado() { const c = Math.cos(ang), f = c >= 0; cara.style.display = f ? '' : 'none'; espalda.style.display = f ? 'none' : ''; (f ? cara : espalda).setAttribute('transform', `translate(520 0) scale(${Math.max(.03, Math.abs(c))} 1) translate(-520 0)`); mono.giro = Math.sin(ang) * (f ? 1 : -1); mono.paso(); }

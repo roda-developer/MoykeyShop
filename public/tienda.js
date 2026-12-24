@@ -14,7 +14,7 @@ const X = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="c
 const ic = d => `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`, MAS = ic('M10 4v12M4 10h12'), MENOS = ic('M4 10h12'), TACHO = ic('M3.5 5.5h13M8 5V3h4v2M5.2 5.5 6 17h8l.8-11.5');
 document.body.insertAdjacentHTML('beforeend', `<dialog class="ficha" id="ficha" aria-labelledby="fn"><div class="muro"><i class="repisa"></i></div><div class="arr"><button type="button" class="mas" id="fx">Volver</button><h2 class="t nom" id="fn"></h2></div><ul class="tira" id="tira"></ul>
 <div class="mover"><button type="button" class="flecha" id="fa" aria-label="Producto anterior"><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M20 4 4 20l16 16"/></svg></button><button type="button" class="flecha" id="fs" aria-label="Producto siguiente"><svg viewBox="0 0 24 40" aria-hidden="true"><path d="m4 4 16 16L4 36"/></svg></button></div>
-<div class="compra"><div class="que"><p><b id="fm"></b><span id="fc"></span></p></div><p class="precio" id="fp" aria-live="polite"></p><a class="btn" id="fd">Ver detalle</a></div></dialog>
+<div class="compra"><div class="que"><p><b id="fm"></b><span id="fc"></span></p></div><div class="dos"><button type="button" class="btn pieza" id="fg"><em id="fp"></em><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8ZM9 8V7a3 3 0 0 1 6 0v1"/></svg><b class="txt">Agregar</b></span></button><a class="solo" id="fd">Ver detalle</a></div><div class="medida" id="fz" role="group" aria-labelledby="fv" inert><p class="t" id="fv">¿Qué talle?</p><div class="talles" id="ft"></div><button type="button" class="redondo" id="fq" aria-label="Cancelar">${X}</button></div><p class="vh" id="fe" role="status"></p></div></dialog>
 <dialog class="carrito" id="carrito" aria-labelledby="ct"><header id="cg"><h2 class="vh" id="ct">Tu carrito</h2><img class="pintada" src="comun/img/moykey-shop.webp" alt=""><div class="mono-caja carro" id="cm"></div><button class="redondo" id="cx" aria-label="Cerrar el carrito">${X}</button></header><ul id="cl"></ul><div class="vacio"><p class="t" style="font-size:1.6rem">Todavía no elegiste nada</p><button class="btn n" id="cv">Seguir mirando</button></div><div class="pie"><p class="total"><span>Total<small id="cn"></small></span><span class="t" id="cs" aria-live="polite"></span></p><a class="btn" id="cp" href="pagar.html">Ir a pagar</a></div></dialog>`);
 // silenciar, al lado del carrito
 $('[data-carrito]')?.insertAdjacentHTML('beforebegin', '<button class="voz" id="voz" data-sin-clic><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L12.5 19V5L7.6 9.5z" fill="currentColor"/><path class="on" d="M16 9.2a4 4 0 0 1 0 5.6M18.7 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="off" d="m16.4 9.4 5.2 5.2m0-5.2-5.2 5.2"/></svg></button>');
@@ -72,23 +72,29 @@ const abrirCarrito = () => { C.showModal(); carro.entrar(); if (!CALMA) [120, 23
 $$('[data-carrito]').forEach(b => b.onclick = () => abrirCarrito()); $('#cx').onclick = $('#cv').onclick = () => C.close(); C.onclick = e => { if (e.target === C) C.close(); };
 // ficha: la cámara se acerca a la pared. La que tocás queda al centro y las vecinas asoman a los costados
 const T = $('#tira'), CURVA = 'cubic-bezier(.77,0,.175,1)'; let act = null, origen = null, L = [], its = [], pos = 0, obj = 0, cq = 0, ta = 0, cerrando = false;
+// tocás agregar y la franja se da vuelta con los talles; tocás tu número y ya cae en el carro
+const Z = $('#fz'), talles = v => { Z.inert = !v; Z.classList.toggle('si', v); $('.dos', F).inert = v; if (document.documentElement.classList.contains('con-tab')) (v ? $('button', $('#ft')) : $('#fg')).focus({ preventScroll: true }); };
+let listo = 0; const sumar = t => { agregar(act.id, t, activa()); const b = $('#fg .txt'), m = esGorra(act) ? '¡Al carro!' : `¡Talle ${t}, al carro!`; b.textContent = '¡Listo!'; $('#fe').textContent = m; clearTimeout(listo); listo = setTimeout(() => { b.textContent = 'Agregar'; }, 2200); };
+$('#fg').onclick = () => { if (cerrando) return; if (esGorra(act)) sumar('único'); else talles(true); };
+$('#ft').onclick = e => { const b = e.target.closest('button'); if (!b || cerrando) return; talles(false); sumar(b.value); }; $('#fq').onclick = () => talles(false);
 const vuelta = (i, n) => ((i % n) + n) % n, activa = () => $('img', its[L.indexOf(act)]);
 function llenar(p) {
   const cambia = act && act !== p && F.open; act = p;
   $('#fn').textContent = p.nombre; $('#fm').textContent = p.marca; $('#fc').textContent = p.color; $('#fp').textContent = pesos(p.precio); $('#fd').href = `producto.html?id=${p.id}`;
   its.forEach((l, i) => l.classList.toggle('activa', L[i] === p)); medir();
   // la foto grande, recién al acercarse y solo si la pantalla la aprovecha (la común mide 640 px)
-  const i = activa(); if (its[0].offsetWidth * Math.min(devicePixelRatio, 2) > 700) { const g = new Image(); g.onload = () => { i.src = g.src; }; g.src = foto(p.id, true); }
+  const i = activa(); if (its[0].offsetWidth * Math.min(devicePixelRatio, 2) > 600) { const g = new Image(); g.onload = () => { i.src = g.src; }; g.src = foto(p.id, true); }
   if (cambia && !CALMA) for (const e of [$('.arr', F), $('#fp')]) e.animate([{ transform: 'translateY(14px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.23,1,.32,1)' });
 }
 // el nombre ocupa todo el ancho, y el estante y las flechas van justo donde apoya la zapa
 function medir() {
   const h = $('#fn'), c = document.createRange(); h.style.fontSize = '100px'; c.selectNodeContents(h);
-  h.style.fontSize = Math.min(innerHeight * (celu() ? .13 : innerHeight <= 500 ? .2 : .235), 100 * h.parentElement.clientWidth / c.getBoundingClientRect().width) + 'px';
+  const ancho = innerWidth > innerHeight && !celu() ? h.parentElement.clientWidth - 200 : h.parentElement.clientWidth; // acostada, deja lugar a Volver
+  h.style.fontSize = Math.min(innerHeight * (celu() ? .13 : .19), 100 * ancho / c.getBoundingClientRect().width) + 'px';
   for (const e of [$('.muro', F), $('.mover', F)]) e.style.setProperty('--y', T.offsetTop + T.offsetHeight + 'px');
 }
 document.fonts?.ready.then(() => { if (F.open) medir(); });
-function armar(l) { if (l === L) return; L = l; F.classList.toggle('gorra', l === GORRAS); T.innerHTML = l.map(p => `<li><img data-f="${foto(p.id)}" alt="${nombre(p)}, ${p.color}" draggable="false"><img class="so" alt="" data-f="${foto(p.id).replace('/p/', '/s/')}" draggable="false"><span class="rep"><i class="an"></i><i class="fi"></i></span></li>`).join(''); its = [...T.children]; }
+function armar(l) { talles(false); if (l === L) return; L = l; F.classList.toggle('gorra', l === GORRAS); $('#ft').innerHTML = l === GORRAS ? '' : window.TALLES.map(t => `<button type="button" value="${t}" aria-label="Talle ${t}">${t}</button>`).join(''); T.innerHTML = l.map(p => `<li><img data-f="${foto(p.id)}" alt="${nombre(p)}, ${p.color}" draggable="false"><img class="so" alt="" data-f="${foto(p.id).replace('/p/', '/s/')}" draggable="false"><span class="rep"><i class="an"></i><i class="fi"></i></span></li>`).join(''); its = [...T.children]; }
 function ubicar() {
   const lejos = innerHeight <= 500 ? 1.4 : 2.4; // con el celu acostado, la segunda vecina quedaría debajo de los talles
   const n = L.length, w = its[0].offsetWidth, sep = w * (L === GORRAS ? 1.34 : celu() ? 1.02 : 1.16);
@@ -96,23 +102,19 @@ function ubicar() {
 }
 function correr(t) { const dt = Math.min(50, t - ta); ta = t; pos += (obj - pos) * (CALMA ? 1 : 1 - Math.exp(-dt / 85)); if (Math.abs(obj - pos) < .002) pos = obj; ubicar(); cq = pos !== obj ? requestAnimationFrame(correr) : 0; }
 const llevar = o => { obj = o; if (!cq) { ta = performance.now() - 16; cq = requestAnimationFrame(correr); } };
-const paso = d => { if (cerrando) return; llevar(Math.round(obj) + d); llenar(L[vuelta(Math.round(obj), L.length)]); };
+const paso = d => { if (cerrando) return; talles(false); llevar(Math.round(obj) + d); llenar(L[vuelta(Math.round(obj), L.length)]); };
 // transform que hace coincidir la zapa del centro con la que está en la página
 function calce(img) { const r = img.getBoundingClientRect(), q = activa().getBoundingClientRect(), b = T.getBoundingClientRect(), s = r.width / q.width; return `translate(${r.left - b.left - s * (q.left - b.left)}px,${r.top - b.top - s * (q.top - b.top)}px) scale(${s})`; }
-const apoyo = () => [$('.muro', F), $('.arr', F), $('.compra', F), $('.mover', F)], EN = $('.entrada'), fondo = v => { EN.inert = v; if (!v) { yAb = null; F.style.cssText = ''; } };
-// abierta, la zapa ocupa el lugar de la pared. Queda apoyada en la página, así baja con el scroll del navegador y no a fuerza de JS
-let yAb = null; const anclar = () => { if (!F.open || cerrando) return; const alto = F.offsetHeight, y = EN.offsetTop + EN.offsetHeight - innerHeight, lejos = scrollY - y; if (lejos < 0) scrollTo({ top: y, behavior: 'instant' }); yAb = y; F.style.cssText = `position:absolute;inset:${y}px 0 auto;height:${alto}px`; if (lejos > 1) scrollTo({ top: y, behavior: CALMA ? 'instant' : 'smooth' }); };
-function seguir() { if (!F.open || yAb === null) return; if (scrollY >= yAb + innerHeight) guardar(); else if (scrollY < yAb - 90) cerrar(); }
+const apoyo = () => [$('.muro', F), $('.arr', F), $('.compra', F), $('.mover', F)], EN = $('.entrada'), fondo = v => { EN.inert = v; document.documentElement.classList.toggle('quieta', v); }; // con la zapa abierta la página no se mueve: al volver seguís donde estabas
 function guardar() { if (origen) origen.style.visibility = ''; F.close(); [T, ...its, ...apoyo()].forEach(e => e.getAnimations().forEach(a => a.cancel())); fondo(false); cerrando = false; }
 // la pared limpia crece como un círculo desde la zapa que tocás
 function circulo(img) { const r = img.getBoundingClientRect(), b = F.getBoundingClientRect(), x = r.left + r.width / 2 - b.left, y = r.top + r.height / 2 - b.top, R = Math.hypot(Math.max(x, b.width - x), Math.max(y, b.height - y)); return [`circle(0px at ${x}px ${y}px)`, `circle(${R}px at ${x}px ${y}px)`]; }
 export async function abrirFicha(id, img) {
   const p = de(id); if (!p || F.open) return; origen = img; cerrando = false; armar(esGorra(p) ? GORRAS : ZAPAS); F.show(); F.scrollTop = 0; pos = obj = L.indexOf(p); llenar(p); ubicar(); fondo(true); $('#fx').focus({ preventScroll: true });
-  if (CALMA || !img) return anclar();
+  if (CALMA || !img) return;
   const [m, ...resto] = apoyo(); const [chico, grande] = circulo(img); m.animate([{ clipPath: chico }, { clipPath: grande }], { duration: 620, easing: CURVA }); its.forEach((l, i) => { if (L[i] !== p) l.animate([{ opacity: 0, offset: 0 }], { duration: 240, delay: 330, easing: 'ease', fill: 'backwards' }); }); resto.forEach(e => e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay: 420, easing: 'ease', fill: 'backwards' }));
   T.style.opacity = 0; await activa().decode().catch(() => {}); T.style.opacity = ''; if (!F.open || cerrando) return;
   img.style.visibility = 'hidden'; T.animate([{ transform: calce(img) }, { transform: 'none' }], { duration: 520, easing: CURVA }).finished.catch(() => {}).then(() => { img.style.visibility = ''; });
-  setTimeout(() => { if (act === p || F.open) anclar(); }, 130 + 520);
 }
 function destino() {
   const ok = i => { const r = i.getBoundingClientRect(); return r.width > 20 && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight && (i.checkVisibility?.({ visibilityProperty: true }) ?? true); };
@@ -134,16 +136,18 @@ async function cerrar() {
 }
 $('#fd').onclick = () => { activa().style.viewTransitionName = 'prod'; }; addEventListener('pageshow', () => its.forEach(l => { l.firstChild.style.viewTransitionName = ''; }));
 $('#fx').onclick = cerrar; $('#fa').onclick = () => paso(-1); $('#fs').onclick = () => paso(1);
-document.addEventListener('keydown', e => { if (!F.open || C.open || EN.getBoundingClientRect().bottom < innerHeight * .5) return; if (e.key === 'Escape') cerrar(); if (e.key === 'ArrowRight') paso(1); if (e.key === 'ArrowLeft') paso(-1); });
+document.addEventListener('keydown', e => { if (!F.open || C.open) return; if (e.key === 'Escape') Z.inert ? cerrar() : talles(false); if (!Z.inert) return; if (e.key === 'ArrowRight') paso(1); if (e.key === 'ArrowLeft') paso(-1); });
 // se arrastra de costado; tocar una vecina la trae al centro y tocar la pared vuelve
 let ag = null; T.onpointerdown = e => { if (e.button || cerrando) return; ag = { x: e.clientX, u: e.clientX, t: e.timeStamp, v: 0, m: 0, o: obj }; T.setPointerCapture(e.pointerId); };
 T.onpointermove = e => { if (!ag) return; const dt = e.timeStamp - ag.t || 16; ag.v = .6 * (e.clientX - ag.u) / dt + .4 * ag.v; ag.u = e.clientX; ag.t = e.timeStamp; ag.m = Math.max(ag.m, Math.abs(e.clientX - ag.x)); if (ag.m > 7) llevar(ag.o - (e.clientX - ag.x) / its[0].offsetWidth); };
 T.onpointerup = e => { if (!ag) return; const k = ag; ag = null; if (k.m <= 7) { const r = activa().getBoundingClientRect(); if (e.clientX < r.left) paso(-1); else if (e.clientX > r.right) paso(1); else if (e.clientY < r.top) cerrar(); return; } const f = e.clientX - k.x + (e.timeStamp - k.t > 80 ? 0 : k.v * 180); obj = k.o; paso(Math.abs(f) > 60 ? -Math.sign(f) : 0); };
-T.onpointercancel = () => { if (ag) { obj = ag.o; ag = null; paso(0); } }; addEventListener('resize', () => { if (!F.open) return; if (yAb !== null && scrollY < yAb + 60) { F.style.cssText = ''; anclar(); } medir(); ubicar(); });
+T.onpointercancel = () => { if (ag) { obj = ag.o; ag = null; paso(0); } }; addEventListener('resize', () => { if (!F.open) return; medir(); ubicar(); });
 document.addEventListener('click', e => { if (F.open && e.target.closest('.barra a,.tiempo a')) cerrar(); });
 document.addEventListener('click', e => { const a = e.target.closest('[data-ver]'); if (a) { e.preventDefault(); abrirFicha(a.dataset.ver, $('img', a)); } });
 pintar();
+// el foco se marca recién cuando usás Tab, y se apaga al volver al mouse o al dedo
+const conTab = v => document.documentElement.classList.toggle('con-tab', v); addEventListener('keydown', e => { if (e.key === 'Tab') conTab(true); }, true); addEventListener('pointerdown', () => conTab(false), true);
 // progreso de una sección fija, de 0 a 1
 export const avance = s => { const r = s.getBoundingClientRect(); return Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - innerHeight))); };
 export function alScroll(f) { let q = 0; const c = () => { q = 0; f(); }; const p = () => { q ||= requestAnimationFrame(c); }; addEventListener('scroll', p, { passive: true }); addEventListener('resize', p); f(); }
-alScroll(seguir);
+
