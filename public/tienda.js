@@ -41,7 +41,7 @@ const F = $('#ficha'), C = $('#carrito'), carro = ponerCarro($('#cm')), MINI = $
 export const enCarrito = () => carrito;
 let carrito = []; try { carrito = (JSON.parse(localStorage.getItem('carrito')) || []).filter(i => de(i.id)); } catch {}
 const SUAVE = 'cubic-bezier(.23,1,.32,1)', clave = i => i.id + '|' + i.talle;
-let puesta = null, ultimo = null;
+let puesta = null, zapas = null, ultimo = null, lleva = {}; try { lleva = JSON.parse(localStorage.getItem('lleva')) || {}; } catch {} // lleva: lo que el mono tiene puesto, se acuerda entre páginas
 // lo que va adentro del carro, con lo último que tocaste arriba de todo
 const enCarro = () => [...carrito].sort((a, b) => (clave(a) === ultimo) - (clave(b) === ultimo)).flatMap(i => Array(Math.min(i.n, 12)).fill({ foto: foto(i.id), gorra: esGorra(de(i.id)) }));
 function pintar() {
@@ -54,13 +54,16 @@ function pintar() {
   $('#cs').textContent = pesos(carrito.reduce((s, i) => s + i.n * de(i.id).precio, 0)); $('#cn').textContent = n === 1 ? '1 producto' : `${n} productos`;
   document.dispatchEvent(new Event('carrito'));
 }
-// el mono del carrito se pone la última gorra que elegiste
-function vestirMono() { const g = carrito.findLast(i => esGorra(de(i.id)))?.id; if (g && g !== puesta) { puesta = g; carro.mono.vestir(de(g)); mini?.mono.vestir(de(g)); } }
+// el mono del carrito se pone la última gorra y las últimas zapas que elegiste
+function vestirMono() { const el = (k, f) => (carrito.find(i => clave(i) === ultimo && f(i)) || carrito.find(i => i.id === lleva[k] && f(i)) || carrito.findLast(f))?.id, g = el('g', i => esGorra(de(i.id))), z = el('z', i => !esGorra(de(i.id)));
+  lleva = { g, z }; try { localStorage.setItem('lleva', JSON.stringify(lleva)); } catch {}
+  if (z && z !== zapas) { zapas = z; carro.calzar(z); mini?.calzar(z); }
+  if (g && g !== puesta) { puesta = g; carro.mono.vestir(de(g)); mini?.mono.vestir(de(g)); } }
 const cayo = () => { sonar('suma', .8); roce(.5); setTimeout(() => roce(.3), 70); };
 /* agregar: lo que elegiste vuela desde la página y cae en el carro chiquito de la barra. El panel se abre solo si lo tocás */
 export function agregar(id, talle, desde) {
   const r = desde?.getBoundingClientRect(), ya = carrito.find(i => i.id === id && i.talle === talle), nuevo = ya || { id, talle, n: 0 }; nuevo.n++; if (!ya) carrito.push(nuevo); ultimo = clave(nuevo); pintar();
-  const d = $('.barra .cuenta'), llego = () => { cayo(); if (esGorra(de(id))) vestirMono(); if (CALMA) return;
+  const d = $('.barra .cuenta'), llego = () => { cayo(); vestirMono(); if (CALMA) return;
     d?.animate([{ transform: 'none' }, { transform: 'scale(1.45)', offset: .4 }, { transform: 'none' }], { duration: 280, easing: SUAVE }); MINI.animate([{ transform: 'none' }, { transform: 'scale(1.16)', offset: .35 }, { transform: 'none' }], { duration: 340, easing: SUAVE }); };
   if (!mini) return; if (CALMA || !r?.width) return mini.caer(-1700, llego);
   mini.esconder(); const b = mini.boca(), v = new Image(), W = r.width, H = r.height, k = b.w / W, dx = b.x - r.left - W / 2, dy = b.y - r.top - H / 2;
