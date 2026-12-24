@@ -167,8 +167,13 @@ const conTab = v => document.documentElement.classList.toggle('con-tab', v); add
 let medidas = new Map(); export const geo = e => { let g = medidas.get(e); if (!g) { const r = e.getBoundingClientRect(); medidas.set(e, g = { y: r.top + scrollY, w: e.offsetWidth, h: e.offsetHeight }); } return g; };
 // progreso de una sección fija, de 0 a 1
 export const avance = s => { const g = geo(s); return Math.max(0, Math.min(1, (scrollY - g.y) / Math.max(1, g.h - innerHeight))); };
+// modo liviano: se prende si la compu no tiene placa de video andando o si, al deslizar, viene a menos de 40 cuadros por segundo
+const raiz = document.documentElement; export let liviana = false; let tc = 0, lentos = [];
+const alivianar = () => { liviana = true; raiz.classList.add('liviana'); };
+function ritmo(t) { const d = t - tc; tc = t; if (liviana || d > 120 || d < 2) return; lentos.push(d); if (lentos.length < 50) return; lentos.sort((a, b) => a - b); if (lentos[25] > 25) alivianar(); lentos = []; }
+(window.requestIdleCallback || setTimeout)(() => { const gl = document.createElement('canvas').getContext('webgl'), i = gl?.getExtension('WEBGL_debug_renderer_info'); if (!gl || /swiftshader|llvmpipe|basic render|software/i.test(gl.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : gl.RENDERER))) alivianar(); gl?.getExtension('WEBGL_lose_context')?.loseContext(); });
 // todo lo que depende del scroll va en un solo cuadro
-const alMover = new Set(); let cuadroQ = 0; const pedir = () => { cuadroQ ||= requestAnimationFrame(() => { cuadroQ = 0; alMover.forEach(f => f()); }); }, remedir = () => { medidas.clear(); pedir(); };
+const alMover = new Set(); let cuadroQ = 0; const pedir = () => { cuadroQ ||= requestAnimationFrame(t => { cuadroQ = 0; ritmo(t); alMover.forEach(f => f()); }); }, remedir = () => { medidas.clear(); pedir(); };
 addEventListener('scroll', pedir, { passive: true }); addEventListener('resize', remedir); addEventListener('load', remedir); document.fonts?.ready.then(remedir); new ResizeObserver(remedir).observe(document.body);
 export function alScroll(f) { alMover.add(f); f(); }
 // solo escribe si cambió

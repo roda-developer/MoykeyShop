@@ -61,7 +61,7 @@
 #codo{position:absolute;left:49.330%;top:16.800%;width:24.380%}#codo svg{position:static;width:100%;height:auto}.dedos{transform-origin:1190px 1930px}.anda .dedos{animation:dedos 1.6s ease-in-out infinite}@keyframes dedos{0%,40%,100%{transform:none}10%,30%{transform:rotate(-7deg)}20%{transform:rotate(-1deg)}}
 /* la luz: un haz que se abre y se pierde, el charco sobre el asfalto y el resplandor del faro. Sin filtros, así no pesa */
 .luz,.charco,.foco,.freno{position:absolute;pointer-events:none}.anda .luz,.anda .charco,.anda .caja-auto,.anda>.encima{will-change:transform}
-.luz{left:96%;top:-32%;width:175%;--y:calc(var(--auto)*.533);height:calc(132% + 26px);background:conic-gradient(from 74deg at 0 var(--y),#ffe7a800 0,#ffe7a80f 5deg,#ffe7a83d 14deg,#ffe7a842 20deg,#ffe7a83d 26deg,#ffe7a80f 35deg,#ffe7a800 40deg);-webkit-mask:radial-gradient(100% calc(var(--auto)*1.170) at 0 var(--y),#000,#0009 30%,#0000 96%),linear-gradient(#000 78%,#0000);mask:radial-gradient(100% calc(var(--auto)*1.170) at 0 var(--y),#000,#0009 30%,#0000 96%),linear-gradient(#000 78%,#0000);-webkit-mask-composite:source-in;mask-composite:intersect}
+.luz{left:96%;top:-32%;width:175%;height:calc(132% + 26px);background:url(comun/img/luz.webp) 0 0/100% 100% no-repeat}
 .charco{left:98%;bottom:-5%;width:150%;height:24%;background:radial-gradient(closest-side at 42% 50%,#ffe7a85c,#ffe7a82b 45%,#ffe7a800)}
 .foco{left:80%;top:39%;width:28%;aspect-ratio:1;background:radial-gradient(closest-side,#fff8dfd9,#ffe7a866 28%,#ffe7a81a 62%,#ffe7a800)}
 .freno{left:-9.500%;top:35%;width:28%;aspect-ratio:1;background:radial-gradient(closest-side,#ff5a4ff2,#ff1f2a80 24%,#ff1f2a26 58%,#ff1f2a00);opacity:0;transition:opacity .12s ease-out}.stop{fill:#8a1219;transition:fill .12s ease-out}.frena .freno{opacity:1}.frena .stop{fill:#ff3b3b}
@@ -72,7 +72,11 @@
 #chofer{--pipa:#fff;position:absolute;left:20.600%;top:2%;width:65.500%;aspect-ratio:2000/2230}
 .anda .caja-auto{animation:motor .34s ease-in-out infinite alternate}
 @keyframes motor{to{transform:translateY(-.5%) rotate(-.12deg)}}
-.globo{position:absolute;z-index:2;left:0;bottom:calc(26px + var(--auto)*.505 + 10px);opacity:0;transition:opacity .15s ease;will-change:transform;pointer-events:none}.globo.on{opacity:1}
+.globo{position:absolute;z-index:2;left:0;bottom:calc(26px + var(--auto)*.505 + 10px);opacity:0;transition:opacity .15s ease;will-change:transform;pointer-events:none}.globo.on{opacity:1;transition-delay:.42s}
+/* la ventanilla: va cerrada; para hablar baja el vidrio y el mono saca el brazo. Al cerrar, primero entra el brazo */
+.vidrio{position:absolute;inset:0;background:linear-gradient(113deg,#0000 0 30%,#ffffff30 30% 42%,#0000 42% 47%,#ffffff24 47% 51%,#0000 51%),#1d2b34b8;box-shadow:inset 0 .16em 0 #cfe2ea;transition:transform .44s var(--va) .16s}.abierta .vidrio{transform:translateY(102%);transition:transform .46s var(--va)}
+#codo{transform-origin:22% 72%;opacity:0;transform:rotate(-62deg) scale(.72);transition:transform .22s var(--va),opacity .08s linear .14s}.abierta #codo{opacity:1;transform:none;transition:transform .42s cubic-bezier(.3,1.35,.5,1) .3s,opacity .08s linear .3s}
+@media(prefers-reduced-motion:reduce){.vidrio,.abierta .vidrio,#codo,.abierta #codo,.globo.on{transition:none}}
 .globo span{display:block;background:#fff;color:#0b0b0c;font-weight:750;font-size:clamp(1.05rem,1.700vw,1.6rem);line-height:1.15;padding:.62em .95em;border-radius:1.1em;white-space:nowrap;transform-origin:var(--pico,50%) 130%}
 .globo i{position:absolute;left:0;top:calc(100% - 1px);width:26px;height:17px;margin-left:-13px;background:#fff;clip-path:polygon(0 0,100% 0,78% 100%)}
 @media(prefers-reduced-motion:reduce){.anda .caja-auto,.anda .humo i,.anda .dedos{animation:none}}
@@ -82,7 +86,7 @@
 #monoCierre{position:absolute;left:calc(var(--m)*.11);bottom:calc(var(--hunde)*-1);height:var(--m);aspect-ratio:1480/2230;clip-path:inset(-10% -40% 0 0)}
 #monoMural,#monoCierre,#piernas{--pipa:#fff}
 /* lo pintado queda siempre; el pie ocupa la pantalla entera, así que al llegar a los datos quedó arriba */
-#muro{position:absolute;inset:0;z-index:2;width:100%;height:100%;touch-action:pan-y;-webkit-mask:linear-gradient(#000 calc(100% - 5svh),#0000);mask:linear-gradient(#000 calc(100% - 5svh),#0000)}.pintando #muro{touch-action:none;cursor:none}
+#muro{position:absolute;inset:0;z-index:2;width:100%;height:100%;touch-action:pan-y;opacity:0}.pintado #muro{opacity:1;-webkit-mask:linear-gradient(#000 calc(100% - 5svh),#0000);mask:linear-gradient(#000 calc(100% - 5svh),#0000)}.pintando #muro{touch-action:none;cursor:none}
 .aerosol{position:absolute;z-index:4;right:clamp(18px,4vw,64px);bottom:clamp(38px,7svh,70px);color:#fff;pointer-events:none;max-width:440px}.aerosol button{pointer-events:auto}.aerosol .t{font-size:clamp(2rem,4vw,3.8rem)}
 .titulo{display:flex;align-items:center;justify-content:space-between;gap:12px}#suelta{flex:none;min-height:44px;padding:0 16px}@media(hover:hover) and (pointer:fine){#suelta{display:none}}
 .latas{display:flex;gap:10px;margin:26px 0 20px}.lata{width:68px;height:152px;border:0;background:none;padding:0;transition:transform .2s var(--sale)}.lata svg{width:100%;height:100%;display:block;transform-origin:50% 100%;filter:drop-shadow(0 6px 5px #0008)}.lata[aria-pressed=true]{transform:translateY(-14px)}
@@ -171,3 +175,6 @@
 @media(min-width:761px) and (min-height:501px) and (orientation:landscape){.lema{white-space:nowrap;font-size:min(clamp(3rem,5.6vw,6.6rem),(86.4vw - 280px)/11.5)}}
 /* el juego, escondido entre las pintadas */
 .graf.penal{--p:#f3b622;margin-top:.5em;font-size:clamp(1.8rem,3.4vw,3.4rem);transform:rotate(-2.5deg);transform-origin:0 50%}.penal svg{stroke-width:7}@media(hover:hover) and (pointer:fine){.penal:hover{transform:rotate(-2.5deg) translateX(14px)}}
+/* modo liviano: compus sin placa de video o que vienen lentas (lo decide tienda.js). Mismo diseño, sin lo que más cuesta dibujar */
+.liviana :is(.pantalla,.losa){box-shadow:none}.liviana .losa{outline:1px solid #a9b3ba;outline-offset:-1px}.liviana .graf{text-shadow:none}.liviana :is(.graf svg,.lata svg){filter:none}
+.liviana.liviana :is(.caja-auto,.dedos){animation:none}.liviana .humo i:nth-child(even){display:none}.liviana .persiana::after{display:none}

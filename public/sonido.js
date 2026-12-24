@@ -24,9 +24,11 @@ const RECETAS = {
   // la bolita adentro de la lata cuando la agitás
   bolita: () => pista(.46, d => { for (let i = 0, t = 0; i < 6; i++, t += azar(.055, .08)) { ruido(d, t, .003, .7, .7); timbre(d, t, [[azar(1900, 2300), .5, .014], [azar(3400, 3900), .35, .01], [azar(880, 960), .3, .02]]); } }),
   bocina: () => pista(.44, d => { for (const [t0, t1] of [[0, .11], [.17, .42]]) for (let i = Math.floor(t0 * HZ); i < t1 * HZ; i++) { const t = i / HZ, e = Math.min(1, (t - t0) / .008, (t1 - t) / .03); let y = 0; for (const f of [415, 523]) for (let k = 1; k < 8; k++) y += Math.sin(6.2832 * f * k * t) / (k * .8 + .6); d[i] += Math.tanh(y * .6) * e; } }),
+  // el motorcito de la ventanilla: zumba, patina la goma y hace tope
+  vidrio: () => pista(.52, d => { let y = 0; for (let i = 0; i < .43 * HZ; i++) { const t = i / HZ, e = Math.min(1, t / .03, (.43 - t) / .04), f = 6.2832 * (168 + 14 * Math.sin(t * 9)) * t; y += (Math.random() * 2 - 1 - y) * .2; d[i] += (Math.sin(f) * .5 + Math.sin(f * 2) * .3 + Math.sin(f * 5) * .1 + y * .5) * e; } ruido(d, .43, .012, .12, 2.4); timbre(d, .43, [[140, .4, .02]]); }),
   saca: () => pista(.2, d => { ruido(d, 0, .035, .22, 1); timbre(d, 0, [[190, .3, .03]]); }),
 };
-const VARIAS = { reja: 3, tabla: 4, clic: 2, suma: 1, saca: 1, bolita: 2, bocina: 1 };
+const VARIAS = { reja: 3, tabla: 4, clic: 2, suma: 1, saca: 1, bolita: 2, bocina: 1, vidrio: 1 };
 const una = n => { const l = listos[n] ||= []; if (l.length < VARIAS[n]) l.push(RECETAS[n]()); return l[Math.floor(Math.random() * l.length)]; };
 // se preparan de a uno cuando la página está quieta, así el primer golpe no la traba
 const cola = Object.entries(VARIAS).flatMap(([n, c]) => Array(c).fill(n)), rato = window.requestIdleCallback || (f => setTimeout(f, 120));

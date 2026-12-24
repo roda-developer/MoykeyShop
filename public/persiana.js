@@ -1,4 +1,4 @@
-import { ZAPAS, GORRAS, CALMA, $, $$, pesos, foto, agregar, avance, alScroll, geo, mueve, celu, nombre } from './tienda.js';
+import { ZAPAS, GORRAS, CALMA, $, $$, pesos, foto, agregar, avance, alScroll, geo, mueve, liviana, celu, nombre } from './tienda.js';
 import { ponerMono, monoSVG } from './comun/mono.js';
 import { desarmar } from './desarme.js';
 import { chapa } from './chapa.js';
@@ -23,12 +23,12 @@ let intro = CALMA || scrollY > 40 ? 1 : 0, antes = 0, bajada = 0;
 function dibujar() {
   const p = Math.max(0, Math.min(1, (scrollY - geo(E).y) / (geo(E).h - geo(E.lastElementChild).h - tramo()))), a = Math.min(1, p / .72), y = 35 * intro + 67 * a;
   mueve(P, `translateY(${-y}svh)`); if (mural.oculto !== y > 101) { mural.oculto = y > 101; P.style.visibility = mural.oculto ? 'hidden' : ''; if (!mural.oculto) mural.despertar(); } 
-  if (Math.abs(p - antes) > .012) { golpe(.9, .5 * Math.sign(p - antes)); if (a < 1) roce(.24); antes = p; }
+  if (Math.abs(p - antes) > .012) { if (!liviana) golpe(.9, .5 * Math.sign(p - antes)); if (a < 1) roce(.24); antes = p; }
   // la del cierre sale de la calle y sube hasta tapar todo. La calle sigue fija abajo; cuando la calle se suelta ya está cerrada
   const zt = geo(Z).y - scrollY, V0 = geo(viaje), sv = geo(Z.firstChild).h, c = CALMA ? 1 : Math.max(0, Math.min(1, -zt / Math.max(1, (V0.y + V0.h - scrollY - zt - sv) * .94))), cae = c < .86 ? c / .86 : 1 - Math.sin((c - .86) / .14 * Math.PI) * .012;
   mueve(P2, `translateY(${(1 - cae) * 101}svh)`); if (cierre.oculto !== !c) { cierre.oculto = !c; P2.style.visibility = c ? '' : 'hidden'; if (c) cierre.despertar(); } if (c > .84 && !Z.golpeo) { Z.golpeo = 1; golpe2(.06, 1.4); reja(.2, 1); } if (c < .7) Z.golpeo = 0;
   if (Math.abs(c - bajada) > .03) { if (c < .84) roce(.2); bajada = c; }
-  if (!CALMA) { const h = avance(H), W = innerWidth, w1 = geo(l1).w, w2 = geo(l2).w * .75; mueve(l1, `translateX(${W * .5 - h * (w1 + W * .1)}px)`); mueve(l2, `translateX(${-w2 + h * (w2 + W * .12)}px)`); mueve(Q, `perspective(1400px) rotateY(${(.5 - h) * 34}deg) rotate(${(h - .5) * 7}deg) scale(${.86 + .14 * Math.sin(h * Math.PI)})`); }
+  if (!CALMA) { const h = avance(H), W = innerWidth, w1 = geo(l1).w, w2 = geo(l2).w * .75; mueve(l1, `translateX(${W * .5 - h * (w1 + W * .1)}px)`); mueve(l2, `translateX(${-w2 + h * (w2 + W * .12)}px)`); mueve(Q, liviana ? '' : `perspective(1400px) rotateY(${(.5 - h) * 34}deg) rotate(${(h - .5) * 7}deg) scale(${.86 + .14 * Math.sin(h * Math.PI)})`); }
 }
 alScroll(dibujar);
 if (!intro) { // cada vez que entrás: está cerrada, dan dos tirones para destrabarla y sube de golpe hasta donde queda siempre
@@ -102,9 +102,9 @@ const VIAJE = .74, humo = $('.humo', cam), ruedas = $$('.rueda', cam), globo = $
 const FRASES = ['¡Subite, tenemos dos locales!', 'Uno en Libertador 541', 'Y el otro en Ecuador 6072', '¡Chau, nos vemos!'];
 // el globo sigue al mono pero no se sale de la pantalla: lo que se corre es el pico
 function hablar(w, u) {
-  const boca = vx + w * .6, n = vx < 4 || u < -.02 || boca > innerWidth * .97 ? -1 : u < .22 ? 0 : u < .47 ? 1 : u < VIAJE ? 2 : 3;
-  if (n !== dice) { const antes = dice; dice = n; globo.classList.toggle('on', n >= 0);
-    if (n >= 0) { frase.textContent = FRASES[n]; ancho = globo.offsetWidth; if (!CALMA) { frase.animate([{ transform: 'scale(.86) rotate(-3deg)' }, { transform: 'scale(1.03) rotate(.6deg)', offset: .6 }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.23,1,.32,1)' }); if (antes !== n) chofer.risa(); } } }
+  const boca = vx + w * .6, n = vx < 4 || u < .015 || boca > innerWidth * .97 ? -1 : u < .22 ? 0 : u < .47 ? 1 : u < VIAJE ? 2 : 3;
+  if (n !== dice) { const antes = dice; dice = n; const abre = n >= 0 && antes < 0, cierra = n < 0 && antes >= 0, demora = abre && !CALMA ? 430 : 0; globo.classList.toggle('on', n >= 0); cam.classList.toggle('abierta', n >= 0); if (abre || cierra) sonar('vidrio', .3, abre ? 1 : 1.12, 200); // baja el vidrio, saca el brazo y recién ahí habla
+    if (n >= 0) { frase.textContent = FRASES[n]; ancho = globo.offsetWidth; if (!CALMA) { frase.animate([{ transform: 'scale(.86) rotate(-3deg)' }, { transform: 'scale(1.03) rotate(.6deg)', offset: .6 }, { transform: 'none' }], { duration: 260, delay: demora, fill: 'backwards', easing: 'cubic-bezier(.23,1,.32,1)' }); setTimeout(() => { if (dice === n) chofer.risa(); }, demora); } } }
   if (n < 0) return; const gx = Math.max(12, Math.min(innerWidth - ancho - 12, boca - ancho * .4)), px = Math.max(26, Math.min(ancho - 26, boca - gx));
   mueve(globo, `translateX(${gx}px)`); mueve(pico, `translateX(${px}px)`);
 }
@@ -149,13 +149,13 @@ M.addEventListener('click', () => { if (hay && !P2.classList.contains('pintando'
 if (!matchMedia('(pointer:fine)').matches) new IntersectionObserver(([e]) => { if (!e.isIntersecting) soltar(); }, { threshold: .35 }).observe(M);
 let py = 0; const enDatos = () => py > pie.getBoundingClientRect().top - innerHeight * .03; alScroll(() => { if (+punta.style.opacity && enDatos()) punta.style.opacity = 0; }); // la lata no pasa a la parte de los datos
 const mover = (e, si) => { py = e.clientY; punta.style.opacity = si && !enDatos() ? 1 : 0; punta.style.transform = `translate(${e.clientX - 30}px,${e.clientY - 6}px) rotate(${spray ? -14 : -6}deg)`; }; $('#agarrar').onclick = agarrar; if (matchMedia('(pointer:fine)').matches) agarrar();
-M.addEventListener('pointerdown', e => { if (!P2.classList.contains('pintando')) return; M.setPointerCapture(e.pointerId); const [a, b] = pos(e); spray = { a, b, q: 0 }; hay = true; clearTimeout(ocio); mover(e, true); aerosol(true); nube(a, b, 15 * dpr); });
+M.addEventListener('pointerdown', e => { if (!P2.classList.contains('pintando')) return; M.setPointerCapture(e.pointerId); const [a, b] = pos(e); spray = { a, b, q: 0 }; hay = true; P2.classList.add('pintado'); clearTimeout(ocio); mover(e, true); aerosol(true); nube(a, b, 15 * dpr); });
 M.addEventListener('pointermove', e => { mover(e, P2.classList.contains('pintando') && (spray || e.pointerType === 'mouse')); if (!spray) return; for (const c of e.getCoalescedEvents?.() || [e]) { const [a, b] = pos(c), d = Math.hypot(a - spray.a, b - spray.b), n = Math.max(1, Math.ceil(d / (5 * dpr))); for (let i = 1; i <= n; i++) nube(spray.a + (a - spray.a) * i / n, spray.b + (b - spray.b) * i / n, Math.max(9, 17 - d * .03) * dpr); spray.q += d < 7 * dpr ? 1 : 0; if (spray.q > 13) { spray.q = 0; if (!CALMA) chorrea(a, b); } spray.a = a; spray.b = b; } });
 M.addEventListener('pointerleave', () => punta.style.opacity = 0); addEventListener('pointerup', e => { aerosol(false); if (spray) { spray = null; cierre.risa(); if (e.pointerType !== 'mouse') { punta.style.opacity = 0; alRato(); } } }); M.addEventListener('pointercancel', () => { spray = null; punta.style.opacity = 0; aerosol(false); alRato(); });
 $('#latas').onclick = e => { const b = e.target.closest('.lata'); if (!b) return; col = b.dataset.c; $$('.lata').forEach(l => l.setAttribute('aria-pressed', l === b)); lata(); agarrar(); sonar('bolita', .5);
   if (!CALMA) b.firstChild.animate([0, -9, 8, -8, 7, -4, 0].map((g, i) => ({ transform: `translateY(${i % 2 ? -7 : 0}px) rotate(${g}deg)` })), { duration: 420, easing: 'ease-in-out' });
   const i = COL.indexOf(col); $('#monoCierre').style.setProperty('--lata', col); cierre.agitar(); pies.agitar(); $('#piernas').style.setProperty('--lata', col); cierre.vestir({ d: { color: col, visera: OSCURO[i], logo: { color: i ? '#fff' : '#0b0b0d', nike: 'futura' } } }); }; // el mono se pone la gorra del color de la lata
-$('#borrar').onclick = () => { x.clearRect(0, 0, M.width, M.height); hay = false; golpe2(.4, 1.4); reja(.4, .7); };
+$('#borrar').onclick = () => { x.clearRect(0, 0, M.width, M.height); hay = false; P2.classList.remove('pintado'); golpe2(.4, 1.4); reja(.4, .7); };
 const enTexto = async u => { try { return 'data:image/svg+xml;base64,' + btoa(await (await fetch(u)).text()); } catch { return u; } };
 $('#guardar').onclick = async () => { const c = document.createElement('canvas'), o = c.getContext('2d'); c.width = M.width; c.height = Math.min(M.height, Math.floor(($('#monoCierre svg').getBoundingClientRect().bottom - M.getBoundingClientRect().top) * dpr) - 2); // hasta donde llega el mono
   o.fillStyle = '#262729'; o.fillRect(0, 0, c.width, c.height);
