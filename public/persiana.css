@@ -2,7 +2,7 @@
 .verde{--gorra:#b51d22;--visera:#7d1216;--remera:#2f9e2b;--remera2:#1f6f1f}
 .solo-compu{display:inline}
 /* el local: adentro hay luz, afuera es de noche */
-.entrada{position:relative;height:calc(240svh + var(--desarme))}.escena{position:sticky;top:0;height:100svh;overflow:hidden;background:#dfe3e6}
+.entrada{position:relative;height:240svh}.escena{position:sticky;top:0;height:100svh;overflow:hidden;background:#dfe3e6}
 .local{position:absolute;inset:var(--barra) 0 0;padding:0 clamp(16px,3vw,48px);display:grid;grid-template:"lema todas" auto "favs todas" auto "pared pared" minmax(0,1fr)/1fr auto;transform-origin:50% 100%;background:linear-gradient(#f8fafb,#e4e8eb 62%,#cfd5d9)}
 .lema{grid-area:lema;font-size:clamp(3rem,5.6vw,6.6rem);padding:clamp(16px,3svh,30px) 0 0}.favs{grid-area:favs;font-size:clamp(1.05rem,1.5vw,1.4rem);font-weight:650;padding-top:8px}.todas{grid-area:todas;align-self:end}
 .pared{grid-area:pared;display:grid;grid-template:minmax(0,1fr) 34svh/repeat(3,minmax(0,1fr));gap:0 clamp(14px,3vw,56px);min-height:0}
@@ -26,10 +26,9 @@
 .firma{position:absolute;left:clamp(330px,42vw,760px);right:clamp(16px,4vw,70px);top:5%}.firma img{width:min(100%,86svh);display:block}
 .ofrece{position:absolute;z-index:4;left:clamp(330px,42vw,760px);right:20px;bottom:clamp(34px,6svh,60px);color:#fff}.ofrece .t{font-size:clamp(1.3rem,2.1vw,2rem);margin-bottom:18px}.ofrece>div{display:flex;gap:4px 26px;flex-wrap:wrap}.ofrece .solo{margin-left:-6px;font-size:1.12rem}
 /* probador */
-/* la pared de zapas se desarma sobre las gorras, que ya están quietas atrás. --desarme: cuánto scroll dura */
-:root{--desarme:110svh;--asoma:calc(100lvh - 100svh)}/* lo que crece la pantalla del celu cuando se esconde la barra del navegador: la pared también tapa eso */.entrada .escena{height:100lvh}.entrada .persiana{bottom:var(--asoma)}.entrada .local{border-bottom:var(--asoma) solid #cfd5d9;background-clip:padding-box}.rota .local{border-color:#0000!important}.entrada{z-index:2;pointer-events:none}.entrada .escena{pointer-events:auto}.rota .escena{background:none;pointer-events:none}.rota .local{background:none}
-.local,.par{isolation:isolate}.losa{display:none;position:absolute;z-index:-1;background-image:linear-gradient(#f8fafb,#e4e8eb 62%,#cfd5d9);box-shadow:inset 0 0 0 1px #fff,inset 0 -5px 0 #a9b3ba,0 8px 14px #0b0d1038}.cerca .losa{display:block}.cerca .todas{transition:none}.entrada:not(.rota) .losa{box-shadow:none}.cerca .lema,.cerca .favs,.cerca .todas,.cerca .par,.cerca .local>.losa{will-change:transform}
-.probador{position:relative;height:calc(120svh + var(--desarme));margin-top:calc(-100lvh - var(--desarme));color:#000;background:#fff}.quieto{background:#4b7fd6}.probador .ancla{top:var(--desarme)}
+/* zapas y gorras son la misma pared: el fondo sigue de una a la otra y no hay corte */
+:root{--asoma:calc(100lvh - 100svh)}/* lo que crece la pantalla del celu cuando se esconde la barra del navegador: la pared también tapa eso */.entrada .escena{height:100lvh}.entrada .persiana{bottom:var(--asoma)}.entrada .local{border-bottom:var(--asoma) solid #cfd5d9;background-clip:padding-box}.entrada{z-index:2;pointer-events:none}.entrada .escena{pointer-events:auto}
+.probador{position:relative;height:120svh;color:#000;background:#fff}.quieto{background:linear-gradient(#cfd5d9,#e4e8eb 45%,#eef1f3)}.probador .ancla{top:0}
 .quieto{position:sticky;top:0;height:100svh;overflow:hidden}.saludo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 .modelo{position:absolute;z-index:1;left:0;right:0;top:calc(var(--barra) + 1.5svh);text-align:center;font-size:clamp(3.6rem,14.6vw,15rem);line-height:.84;white-space:nowrap}
@@ -98,7 +97,7 @@
 .pintadas .zocalo{z-index:3}#piernas{position:absolute;left:calc(var(--m)*.11);top:0;height:calc(var(--m)*.6637 + var(--hunde));width:calc(var(--m)*.6637);clip-path:inset(0 -30%)}#piernas .mono-svg{position:absolute;left:0;bottom:0;height:calc(var(--m)*1.0673);overflow:visible}#piernas{--jean:#474b52;--jean2:#303338}
 .firmado{position:absolute;right:clamp(18px,4vw,64px);bottom:38px;width:clamp(130px,15vw,250px);height:auto;transform:rotate(-5deg)}.aviso{position:absolute;z-index:3;left:clamp(330px,44vw,820px);bottom:28px;font-size:.9rem;color:#d5d7da}
 @media(max-width:560px),(max-width:760px) and (min-height:501px){.solo-compu{display:none}.barra a:not(.marca){font-size:.95rem}
- .entrada{height:calc(220svh + var(--desarme))}.local{padding:0}.lema{padding:18px 18px 0}
+ .entrada{height:220svh}.local{padding:0}.lema{padding:18px 18px 0}
  #monoMural{left:-14px;height:calc(40svh - 26px)}.firma{left:16px;right:16px;top:3%}.firma img{width:100%}
  #monoMural{height:auto;width:53vw;left:-22px;bottom:0;max-height:42svh}
  .ofrece{left:51vw;right:14px;bottom:28px}.ofrece .t{font-size:1.05rem;margin-bottom:12px}.ofrece .btn{width:100%;padding:0 8px;min-height:48px}
@@ -120,7 +119,7 @@
 @media(max-width:560px),(max-width:760px) and (min-height:501px){
  .lema{font-size:12.700vw}.par .i{flex-direction:column;gap:0;font-size:.95rem}.par .est{height:7px}
  /* menos recorrido vacío: lo mismo pasa en menos scroll */
- .entrada{height:calc(175svh + var(--desarme))}.entrada .ancla{top:75svh}.historia{height:190svh}
+ .entrada{height:175svh}.entrada .ancla{top:75svh}.historia{height:190svh}
  .l2{bottom:clamp(10px,50svh - 51vw - 92px,14svh)}
 }
 /* pantallas bajitas: 4 favoritas grandes en vez de 6 chiquitas, y la compra entera a la vista */
@@ -158,14 +157,14 @@
 @media(min-width:561px) and (max-width:700px) and (max-height:500px) and (orientation:landscape){.probando{left:42.5%}.dato>div{width:248px}.dato .btn{font-size:.9rem}}
 /* fila de gorras en compu: un número justo de gorras, flechas en los márgenes, y la sección se queda quieta un rato para que se vea entera */
 .corre{display:none}
-@media(min-width:761px) and (min-height:501px){.probador{height:calc(150svh + var(--desarme))}
+@media(min-width:761px) and (min-height:501px){.probador{height:150svh}
  .quieto::after{content:"";position:absolute;z-index:3;inset:auto 0 0;height:164px;background:#fff}
  .percha{--n:8;left:60px;right:60px;padding:0}.percha li{flex:0 0 calc((100% - (var(--n) - 1)*4px)/var(--n))}
  .corre{position:absolute;z-index:4;bottom:0;display:grid;place-items:center;width:60px;height:164px;padding:0;border:0;background:none;color:#000;transition:opacity .15s ease}.atras{left:0}.sigue{right:0}.corre:disabled{opacity:.2;cursor:default}.corre svg{height:32px;fill:none;stroke:currentColor;stroke-width:4.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s var(--sale)}.corre:not(:disabled):active svg{transform:scale(.85)}}
 @media(min-width:761px) and (max-width:1100px) and (min-height:501px){.percha{--n:6}}
 @media(min-width:1501px) and (min-height:501px){.percha{--n:10}}
 @media(min-width:1901px) and (min-height:501px){.percha{--n:12}}
-@media(prefers-reduced-motion:reduce){:root{--desarme:0svh}.probador{height:100svh;margin-top:0}}
+@media(prefers-reduced-motion:reduce){.probador{height:100svh}}
 /* sobre la reja oscura el negro necesita un borde */
 .persiana .btn:not(.b){box-shadow:inset 0 0 0 1.5px #ffffff70}
 .cierre .escena{overflow:visible;clip-path:inset(0 0 calc(0px - var(--asoma)) 0)}
@@ -176,5 +175,5 @@
 /* el juego, escondido entre las pintadas */
 .graf.penal{--p:#f3b622;margin-top:.5em;font-size:clamp(1.8rem,3.4vw,3.4rem);transform:rotate(-2.5deg);transform-origin:0 50%}.penal svg{stroke-width:7}@media(hover:hover) and (pointer:fine){.penal:hover{transform:rotate(-2.5deg) translateX(14px)}}
 /* modo liviano: compus sin placa de video o que vienen lentas (lo decide tienda.js). Mismo diseño, sin lo que más cuesta dibujar */
-.liviana :is(.pantalla,.losa){box-shadow:none}.liviana .losa{outline:1px solid #a9b3ba;outline-offset:-1px}.liviana .graf{text-shadow:none}.liviana :is(.graf svg,.lata svg){filter:none}
+.liviana .pantalla{box-shadow:none}.liviana .graf{text-shadow:none}.liviana :is(.graf svg,.lata svg){filter:none}
 .liviana.liviana :is(.caja-auto,.dedos){animation:none}.liviana .humo i:nth-child(even){display:none}.liviana .persiana::after{display:none}

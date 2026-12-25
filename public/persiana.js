@@ -1,6 +1,5 @@
 import { ZAPAS, GORRAS, CALMA, $, $$, pesos, foto, agregar, avance, alScroll, geo, mueve, liviana, celu, nombre } from './tienda.js';
 import { ponerMono, monoSVG } from './comun/mono.js';
-import { desarmar } from './desarme.js';
 import { chapa } from './chapa.js';
 import { dondeEstaba } from './volver.js';
 import { CHOFER, CODO } from './carro.js';
@@ -17,11 +16,10 @@ const pie = $('.pintadas'), tabla = innerHeight / (celu() ? 34 : 38), golpe3 = c
 pie.addEventListener('click', e => { if (e.target.closest('a')) return; const r = pie.getBoundingClientRect(), f = (e.clientY - r.top) / r.height; golpe3(f, 1.7); reja(f); cierre.risa(); });
 /* entra cerrada, sube hasta la mitad y frena; el scroll termina de abrirla */
 const E = $('#inicio'), Z = $('#cierre'), H = $('#historia'), Q = $('#pantalla'), l1 = $('.l1'), l2 = $('.l2'), cam = $('#camioneta'), calle = cam.parentElement, viaje = calle.parentElement;
-const marca = $('#gorras'), tramo = () => geo(marca).y - geo(marca.parentElement).y; // lo que dura el desarme de la pared, en px
 dondeEstaba();
 let intro = CALMA || scrollY > 40 ? 1 : 0, antes = 0, bajada = 0;
 function dibujar() {
-  const p = Math.max(0, Math.min(1, (scrollY - geo(E).y) / (geo(E).h - geo(E.lastElementChild).h - tramo()))), a = Math.min(1, p / .72), y = 35 * intro + 67 * a;
+  const p = Math.max(0, Math.min(1, (scrollY - geo(E).y) / (geo(E).h - geo(E.lastElementChild).h))), a = Math.min(1, p / .72), y = 35 * intro + 67 * a;
   mueve(P, `translateY(${-y}svh)`); if (mural.oculto !== y > 101) { mural.oculto = y > 101; P.style.visibility = mural.oculto ? 'hidden' : ''; if (!mural.oculto) mural.despertar(); } 
   if (Math.abs(p - antes) > .012) { if (!liviana) golpe(.9, .5 * Math.sign(p - antes)); if (a < 1) roce(.24); antes = p; }
   // la del cierre sale de la calle y sube hasta tapar todo. La calle sigue fija abajo; cuando la calle se suelta ya está cerrada
@@ -67,7 +65,6 @@ const puntas = () => { $('#pa').disabled = lista.scrollLeft < 4; $('#ps').disabl
 const pagina = d => irA(lista.scrollLeft + d * (Math.round(lista.clientWidth / largo()) - 1) * largo()); $('#pa').onclick = () => pagina(-1); $('#ps').onclick = () => pagina(1);
 lista.addEventListener('scroll', puntas, { passive: true }); lista.addEventListener('scrollend', () => { if (ENTERAS.matches && !m) irA(lista.scrollLeft); }); addEventListener('resize', () => { if (ENTERAS.matches) irA(lista.scrollLeft, false); puntas(); });
 centrar(); puntas(); lista.addEventListener('click', () => { if (!lista.dataset.no) requestAnimationFrame(() => centrar(true)); });
-if (!CALMA) desarmar(E, tramo, () => mono.sorpresa());
 /* se da vuelta arrastrándolo de costado */
 const cara = $('.m-frente', caja), espalda = $('.m-espalda', caja); let ang = 0, rumbo = 0, va = 0, gq = 0, dg = null, movido = false;
 function girado() { const c = Math.cos(ang), f = c >= 0; cara.style.display = f ? '' : 'none'; espalda.style.display = f ? 'none' : ''; (f ? cara : espalda).setAttribute('transform', `translate(520 0) scale(${Math.max(.03, Math.abs(c))} 1) translate(-520 0)`); mono.giro = Math.sin(ang) * (f ? 1 : -1); mono.paso(); }
